@@ -1,6 +1,7 @@
 'use server';
 
 import { createClient } from '@/utils/supabase/server';
+import { transferErrorMessage } from '@/lib/transfer-errors';
 import { cookies } from 'next/headers';
 import { revalidatePath, revalidateTag, updateTag } from 'next/cache';
 
@@ -122,7 +123,7 @@ export async function acceptTeamInviteAction(transferId: string) {
 
     if (rpcError) {
       console.error('acceptTeamInviteAction RPC error:', rpcError);
-      return { error: 'Kabul işlemi başarısız: ' + rpcError.message };
+      return { error: transferErrorMessage(rpcError.message, 'Kabul işlemi başarısız') };
     }
 
     const toTeamSlug = (transfer?.to_team as any)?.slug;
@@ -172,7 +173,7 @@ export async function rejectTeamInviteAction(transferId: string) {
 
     if (rpcError) {
       console.error('rejectTeamInviteAction RPC error:', rpcError);
-      return { error: 'Reddetme işlemi başarısız: ' + rpcError.message };
+      return { error: transferErrorMessage(rpcError.message, 'Reddetme işlemi başarısız') };
     }
 
     revalidatePath('/profil');
@@ -207,6 +208,30 @@ export async function markNotificationReadAction(notificationId: string) {
     return { success: true };
   } catch (e) {
     console.error('markNotificationReadAction unexpected error:', e);
+    return { error: 'İşlem sırasında bir hata oluştu.' };
+  }
+}
+
+export async function markAllNotificationsReadAction() {
+  try {
+    const cookieStore = await cookies();
+    const supabase = createClient(cookieStore);
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { error: 'Yetkisiz' };
+
+    const { error } = await supabase
+      .from('notifications')
+      .update({ is_read: true })
+      .eq('user_id', user.id)
+      .eq('is_read', false);
+
+    if (error) return { error: 'Bildirimler güncellenemedi.' };
+
+    revalidatePath('/bildirimler');
+    return { success: true };
+  } catch (e) {
+    console.error('markAllNotificationsReadAction unexpected error:', e);
     return { error: 'İşlem sırasında bir hata oluştu.' };
   }
 }

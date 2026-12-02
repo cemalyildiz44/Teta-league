@@ -5,6 +5,9 @@ import { PlayerSearch } from './PlayerSearch';
 import { RosterManagement } from './RosterManagement';
 import { TeamSocialsForm } from './TeamSocialsForm';
 import { TeamTransfersSection, TransferRecord } from './TeamTransfersSection';
+import { TransferSlotBreakdown, type SlotItem } from './TransferSlotBreakdown';
+import { TeamActivityCard } from './TeamActivityCard';
+import type { TeamEventRow } from '@/lib/team-events';
 import Link from 'next/link';
 import TeamLogo from '@/components/TeamLogo';
 import { getCachedUser } from '@/lib/fetchers';
@@ -30,6 +33,9 @@ export default async function TeamManagementPage() {
   }
 
   const teamId = role.team_id;
+
+  // Offers nobody answered for 7 days are cancelled first, so the slot count below is up to date
+  await supabase.rpc('expire_stale_team_offers');
 
   // Active Season
   const { data: activeSeason } = await supabase
@@ -125,6 +131,7 @@ export default async function TeamManagementPage() {
       requested_by,
       player_id,
       quota_exempt,
+      transfer_window_id,
       profiles:player_id (
         id,
         username,
@@ -141,6 +148,33 @@ export default async function TeamManagementPage() {
     .eq('to_team_id', teamId)
     .eq('season_id', activeSeason.id)
     .order('created_at', { ascending: false });
+
+  // Offers of the current window, split into those that use a slot and those that do not (new players)
+  type SlotSource = { id: string; status: string; created_at: string; quota_exempt?: boolean | null; transfer_window_id?: string | null; profiles?: { username?: string } | { username?: string }[] | null };
+  const slotItems: SlotItem[] = ((teamTransfers || []) as unknown as SlotSource[])
+    .filter((t) => t.transfer_window_id === transferWindowId && (t.status === 'APPROVED' || t.status === 'PENDING_PLAYER'))
+    .map((t) => ({
+      id: t.id,
+      username: (Array.isArray(t.profiles) ? t.profiles[0]?.username : t.profiles?.username) || 'oyuncu',
+      status: t.status,
+      quota_exempt: !!t.quota_exempt,
+      created_at: t.created_at,
+    }));
+
+  // Latest team events (readable by this team's captains only, enforced by RLS)
+  const { data: eventRows } = await supabase
+    .from('team_events')
+    .select('id, created_at, team_id, event_type, actor_id, player_id, details')
+    .eq('team_id', teamId)
+    .order('created_at', { ascending: false })
+    .limit(15);
+  const teamEvents = (eventRows || []) as TeamEventRow[];
+  const eventPeople = Array.from(new Set(teamEvents.flatMap((e) => [e.actor_id, e.player_id]).filter((id): id is string => !!id)));
+  const eventNames = new Map<string, string>();
+  if (eventPeople.length > 0) {
+    const { data: eventProfiles } = await supabase.from('profiles').select('id, username').in('id', eventPeople);
+    for (const p of eventProfiles || []) eventNames.set(p.id, '@' + p.username);
+  }
 
   return (
     <main className="min-h-screen bg-[#060d18] pt-24 pb-12">
@@ -288,10 +322,17 @@ export default async function TeamManagementPage() {
 
           {/* Right Column: Transfers & Sent Offers */}
           <div className="space-y-4">
+            <TransferSlotBreakdown
+              items={slotItems}
+              total={transferSlots.total}
+              used={Math.max(0, transferSlots.total - transferSlots.remaining)}
+              isUnlimited={transferSlots.isUnlimited}
+            />
             <TeamTransfersSection
               transfers={(teamTransfers || []) as unknown as TransferRecord[]}
               isWindowOpen={isWindowOpen}
             />
+            <TeamActivityCard events={teamEvents} names={eventNames} />
           </div>
         </div>
 

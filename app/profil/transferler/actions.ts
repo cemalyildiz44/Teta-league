@@ -3,6 +3,7 @@
 import { createClient } from '@/utils/supabase/server';
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
+import { transferErrorMessage } from '@/lib/transfer-errors';
 
 export async function respondToTransfer(formData: FormData) {
   const cookieStore = await cookies();
@@ -40,7 +41,7 @@ export async function respondToTransfer(formData: FormData) {
   });
 
   if (error) {
-    return { error: 'İşlem başarısız: ' + error.message };
+    return { error: transferErrorMessage(error.message, 'İşlem başarısız') };
   }
 
   revalidatePath('/profil/transferler');
@@ -62,7 +63,7 @@ export async function leaveTeamAction(formData: FormData) {
   });
 
   if (error) {
-    return { error: 'Ayrılma işlemi başarısız: ' + error.message };
+    return { error: transferErrorMessage(error.message, 'Ayrılma işlemi başarısız') };
   }
 
   revalidatePath('/profil');

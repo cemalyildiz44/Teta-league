@@ -1,6 +1,7 @@
 'use server';
 
 import { createClient } from '@/utils/supabase/server';
+import { transferErrorMessage } from '@/lib/transfer-errors';
 import { cookies } from 'next/headers';
 import { revalidatePath, revalidateTag, updateTag } from 'next/cache';
 import { isValidHttpUrl } from '@/app/utils/urlValidator';
@@ -70,7 +71,7 @@ export async function invitePlayer(formData: FormData) {
     if (error.message.includes('transfer slotu dolmuştur') || error.message.includes('Transfer kotanız dolmuştur')) {
       return { error: 'Bu transfer dönemi için maksimum transfer kotanıza (5) ulaştınız. (Daha önce hiçbir takımda oynamamış oyunculara teklif göndermek kotadan düşmez.)' };
     }
-    return { error: 'Teklif gönderilemedi: ' + error.message };
+    return { error: transferErrorMessage(error.message, 'Teklif gönderilemedi') };
   }
 
   revalidatePath('/takim/yonet');
@@ -158,7 +159,7 @@ export async function kickPlayerAction(formData: FormData) {
   });
 
   if (error) {
-    return { error: error.message };
+    return { error: transferErrorMessage(error.message, 'Oyuncu çıkarılamadı') };
   }
 
   const teamSlug = (membership?.teams as { slug?: string } | null)?.slug;
