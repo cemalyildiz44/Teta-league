@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/middleware";
 import { getSiteUrl, sanitizeNextUrl } from "@/lib/site-url";
+import { isMaintenanceMode, maintenanceResponse } from "@/lib/maintenance";
 import { hasSupabaseAuthCookie } from "@/lib/auth-cookies";
 import {
   stripClientAuthHeaders,
@@ -12,6 +13,12 @@ import {
 // Export must be named "proxy" (not "middleware").
 export async function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
+
+  // Maintenance mode (MAINTENANCE_MODE=1): answer everything here, before auth or the database are touched
+  if (isMaintenanceMode()) {
+    return maintenanceResponse(pathname);
+  }
+
   const baseUrl = process.env.NODE_ENV === "production" ? getSiteUrl() : request.nextUrl.origin;
 
   // 1. Auth error handling:
