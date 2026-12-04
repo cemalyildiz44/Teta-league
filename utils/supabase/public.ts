@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { maintenanceClientOptions } from '@/lib/maintenance';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -11,4 +12,5 @@ const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 export const createPublicClient = () =>
   createClient(supabaseUrl!, supabaseKey!, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    ...maintenanceClientOptions(),
   });

@@ -53,3 +53,15 @@ export function maintenanceResponse(pathname: string): Response {
     headers: { ...COMMON_HEADERS, 'Content-Type': 'text/html; charset=utf-8' },
   });
 }
+
+/**
+ * Options for the cookie-free Supabase clients. In maintenance mode every query gets an empty successful answer, so
+ * building or regenerating pages never depends on the database (the pages are hidden behind the maintenance page
+ * anyway). Outside maintenance mode it returns nothing and the clients behave as usual.
+ */
+export function maintenanceClientOptions(): { global?: { fetch: typeof fetch } } {
+  if (!isMaintenanceMode()) return {};
+  const emptyFetch: typeof fetch = async () =>
+    new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json', 'Content-Range': '*/0' } });
+  return { global: { fetch: emptyFetch } };
+}

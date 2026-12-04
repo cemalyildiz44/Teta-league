@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { maintenanceClientOptions } from '@/lib/maintenance';
 import { unstable_cache, revalidateTag, revalidatePath } from 'next/cache';
 import { calculateMarketValue, MarketValueInput } from '@/app/utils/marketValueCalculator';
 import { PlayerRanking } from './PlayerRankingsClient';
@@ -6,7 +7,7 @@ import { PlayerRanking } from './PlayerRankingsClient';
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 
-const publicSupabase = createClient(supabaseUrl, supabaseKey);
+const publicSupabase = createClient(supabaseUrl, supabaseKey, maintenanceClientOptions());
 
 // Supabase/PostgREST returns at most 1000 rows per request; larger results are silently truncated.
 const PAGE_SIZE = 1000;

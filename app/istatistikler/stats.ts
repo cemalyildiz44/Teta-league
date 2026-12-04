@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { maintenanceClientOptions } from '@/lib/maintenance';
 import { unstable_cache, revalidateTag, revalidatePath } from 'next/cache';
 import { isGoalkeeperPosition } from '@/app/utils/positions';
 import { fetchAllRowsByIds } from '@/lib/fetch-all-rows';
@@ -6,7 +7,7 @@ import { fetchAllRowsByIds } from '@/lib/fetch-all-rows';
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 
-const publicSupabase = createClient(supabaseUrl, supabaseKey);
+const publicSupabase = createClient(supabaseUrl, supabaseKey, maintenanceClientOptions());
 
 export interface PublicSeasonOption {
   id: string;
