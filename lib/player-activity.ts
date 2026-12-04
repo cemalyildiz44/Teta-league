@@ -187,6 +187,8 @@ export async function fetchPlayerActivity(
     items.push({ id: 'ac-' + a.id, at: a.awarded_at, group: 'TURNUVA', playerId: a.player_id, text: 'Başarım kazandı', detail: `${a.achievement_type}${a.season_name ? ' · ' + a.season_name : ''}` });
   }
   for (const r of roles.data || []) {
+    // Every account gets the PLAYER role at sign-up; it only repeats the registration, so it is left out
+    if (r.role === 'PLAYER') continue;
     const team = r.team_id ? teamName.get(r.team_id) : null;
     const label = `${r.role}${team ? ' · ' + team : ''}`;
     items.push({ id: 'rg-' + r.id, at: r.granted_at, group: 'YONETIM', playerId: r.user_id, text: 'Rol verildi', detail: label });
