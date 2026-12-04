@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
   Search, User, Trophy, ShieldAlert, CheckCircle2, X, Loader2,
   ExternalLink, Award, FileText, Save,
@@ -344,6 +345,12 @@ export function PlayersManager({ players, teams, seasons = [], leagueTeams = [],
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/admin/players/hareketler"
+            className="px-4 py-2.5 bg-violet-500/10 hover:bg-violet-500/20 text-violet-300 border border-violet-500/30 rounded-xl text-xs font-black uppercase tracking-wider transition-all"
+          >
+            Oyuncu Hareketleri
+          </Link>
           <button
             type="button"
             onClick={() => setCsvModalOpen(true)}
