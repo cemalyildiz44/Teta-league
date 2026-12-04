@@ -100,7 +100,7 @@ export default async function PlayerActivityPage({ searchParams }: PageProps) {
         <div>
           <h1 className="text-2xl font-black text-white tracking-widest">OYUNCU HAREKETLERİ</h1>
           <p className="text-sm text-zinc-400 mt-1">
-            Oyuncuların profil değişiklikleri, EA ID geçmişi, takım hareketleri, sosyal paylaşımları, turnuva başvuruları ve yönetici işlemleri.
+            Oyuncuların profil değişiklikleri, EA ID geçmişi, takım hareketleri, turnuva başvuruları, başarımları, rolleri ve yönetici işlemleri. Sosyal paylaşımlar için Sosyal Moderasyon sayfasına bak.
           </p>
         </div>
         <Link href="/admin/players" className="shrink-0 px-4 py-2.5 rounded-xl border border-white/10 bg-white/5 text-zinc-300 text-xs font-black tracking-widest hover:bg-white/10 transition-colors">
@@ -205,7 +205,7 @@ export default async function PlayerActivityPage({ searchParams }: PageProps) {
 
           {!selected && (
             <div className="text-xs text-zinc-500 mb-3">
-              Tüm sitedeki son hareketler (beğeniler hariç). Bir oyuncunun tam geçmişi için yukarıdan ara.
+              Tüm sitedeki son hareketler. Bir oyuncunun tam geçmişi için yukarıdan ara.
             </div>
           )}
 

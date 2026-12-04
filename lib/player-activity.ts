@@ -2,14 +2,14 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { describeTeamEvent, type TeamEventRow } from '@/lib/team-events';
 
 // Admin view of what a player did on the site. Profile changes come from player_events (recorded by a trigger);
-// everything else is read from the tables that already hold it and merged by time.
+// everything else is read from the tables that already hold it and merged by time. Social posts, comments, likes and
+// reports are left out: the social moderation pages cover them.
 
-export type ActivityGroup = 'PROFIL' | 'TAKIM' | 'SOSYAL' | 'TURNUVA' | 'YONETIM';
+export type ActivityGroup = 'PROFIL' | 'TAKIM' | 'TURNUVA' | 'YONETIM';
 
 export const GROUP_LABELS: Record<ActivityGroup, string> = {
   PROFIL: 'Profil',
   TAKIM: 'Takım / Transfer',
-  SOSYAL: 'Sosyal',
   TURNUVA: 'Turnuva & Başarım',
   YONETIM: 'Yönetim',
 };
@@ -17,7 +17,6 @@ export const GROUP_LABELS: Record<ActivityGroup, string> = {
 export const GROUP_TONES: Record<ActivityGroup, string> = {
   PROFIL: 'text-violet-300 bg-violet-500/10 border-violet-500/30',
   TAKIM: 'text-sky-300 bg-sky-500/10 border-sky-500/30',
-  SOSYAL: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30',
   TURNUVA: 'text-amber-300 bg-amber-500/10 border-amber-500/30',
   YONETIM: 'text-red-300 bg-red-500/10 border-red-500/30',
 };
@@ -84,8 +83,8 @@ function describeProfileEvent(e: PlayerEventRow, who: (id: string | null) => str
 }
 
 /**
- * Collects recent activity, newest first. With `playerId` it is that player's full timeline (including likes and admin
- * actions about them); without it, a site-wide feed that leaves out likes to stay readable.
+ * Collects recent activity, newest first. With `playerId` it is that player's full timeline (including admin actions
+ * about them); without it, a site-wide feed.
  */
 export async function fetchPlayerActivity(
   supabase: SupabaseClient,
@@ -95,19 +94,15 @@ export async function fetchPlayerActivity(
   const limit = opts.perSource ?? (playerId ? 150 : 60);
   const own = <T extends { eq: (c: string, v: string) => T }>(q: T, column: string) => (playerId ? q.eq(column, playerId) : q);
 
-  const [profileEv, teamEv, posts, comments, likes, apps, achievements, roles, audits, reports] = await Promise.all([
+  const [profileEv, teamEv, apps, achievements, roles, audits] = await Promise.all([
     own(supabase.from('player_events').select('id, created_at, player_id, event_type, actor_id, details').order('created_at', { ascending: false }).limit(limit), 'player_id'),
     playerId
       ? supabase.from('team_events').select('id, created_at, team_id, event_type, actor_id, player_id, details').or(`player_id.eq.${playerId},actor_id.eq.${playerId}`).order('created_at', { ascending: false }).limit(limit)
       : supabase.from('team_events').select('id, created_at, team_id, event_type, actor_id, player_id, details').order('created_at', { ascending: false }).limit(limit),
-    own(supabase.from('posts').select('id, author_id, content, is_deleted, deleted_at, delete_reason, created_at').order('created_at', { ascending: false }).limit(limit), 'author_id'),
-    own(supabase.from('comments').select('id, author_id, content, is_deleted, created_at').order('created_at', { ascending: false }).limit(limit), 'author_id'),
-    playerId ? supabase.from('likes').select('id, user_id, post_id, comment_id, created_at').eq('user_id', playerId).order('created_at', { ascending: false }).limit(limit) : Promise.resolve({ data: [] as { id: string; user_id: string; post_id: string | null; comment_id: string | null; created_at: string }[] }),
     own(supabase.from('tournament_applications').select('id, applicant_id, team_name, status, tournament_id, created_at').order('created_at', { ascending: false }).limit(limit), 'applicant_id'),
     own(supabase.from('player_achievements').select('id, player_id, achievement_type, season_name, awarded_at').order('awarded_at', { ascending: false }).limit(limit), 'player_id'),
     own(supabase.from('user_roles').select('id, user_id, role, team_id, granted_at, revoked_at').order('granted_at', { ascending: false }).limit(limit), 'user_id'),
     playerId ? supabase.from('audit_logs').select('id, actor_id, action, entity_type, entity_id, description, created_at').eq('entity_id', playerId).order('created_at', { ascending: false }).limit(limit) : Promise.resolve({ data: [] as { id: string; actor_id: string | null; action: string; entity_type: string; entity_id: string; description: string | null; created_at: string }[] }),
-    playerId ? supabase.from('reports').select('id, reporter_id, reason, status, created_at').eq('reporter_id', playerId).order('created_at', { ascending: false }).limit(limit) : Promise.resolve({ data: [] as { id: string; reporter_id: string; reason: string | null; status: string; created_at: string }[] }),
   ]);
 
   const profileRows = (profileEv.data || []) as PlayerEventRow[];
@@ -117,8 +112,6 @@ export async function fetchPlayerActivity(
   const personIds = new Set<string>();
   for (const e of profileRows) { personIds.add(e.player_id); if (e.actor_id) personIds.add(e.actor_id); }
   for (const e of teamRows) { if (e.player_id) personIds.add(e.player_id); if (e.actor_id) personIds.add(e.actor_id); }
-  for (const p of posts.data || []) personIds.add(p.author_id);
-  for (const c of comments.data || []) personIds.add(c.author_id);
   for (const a of apps.data || []) personIds.add(a.applicant_id);
   for (const a of achievements.data || []) personIds.add(a.player_id);
   for (const r of roles.data || []) personIds.add(r.user_id);
@@ -159,25 +152,6 @@ export async function fetchPlayerActivity(
       detail: team ? `Takım: ${team}` : undefined,
       backfill: !!e.details?.backfill,
     });
-  }
-  for (const p of posts.data || []) {
-    items.push({
-      id: 'po-' + p.id,
-      at: p.created_at,
-      group: 'SOSYAL',
-      playerId: p.author_id,
-      text: p.is_deleted ? 'Sosyalde paylaşım yaptı (sonradan silindi)' : 'Sosyalde paylaşım yaptı',
-      detail: snippet(p.content) + (p.is_deleted && p.delete_reason ? ` — silme nedeni: ${p.delete_reason}` : ''),
-    });
-  }
-  for (const c of comments.data || []) {
-    items.push({ id: 'co-' + c.id, at: c.created_at, group: 'SOSYAL', playerId: c.author_id, text: c.is_deleted ? 'Yorum yaptı (sonradan silindi)' : 'Yorum yaptı', detail: snippet(c.content) });
-  }
-  for (const l of likes.data || []) {
-    items.push({ id: 'li-' + l.id, at: l.created_at, group: 'SOSYAL', playerId: l.user_id, text: l.comment_id ? 'Bir yorumu beğendi' : 'Bir gönderiyi beğendi' });
-  }
-  for (const r of reports.data || []) {
-    items.push({ id: 're-' + r.id, at: r.created_at, group: 'SOSYAL', playerId: r.reporter_id, text: 'Şikayet gönderdi', detail: snippet(r.reason) });
   }
   for (const a of apps.data || []) {
     const t = tournamentName.get(a.tournament_id);
