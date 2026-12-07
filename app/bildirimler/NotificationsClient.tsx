@@ -167,7 +167,7 @@ export default function NotificationsClient({ notifications }: { notifications: 
                   {KIND_LABEL[kind]}
                 </span>
                 {n.person && (
-                  <Link
+                  <Link prefetch={false}
                     href={`/oyuncular/${encodeURIComponent(n.person.username)}`}
                     onClick={(e) => e.stopPropagation()}
                     className="flex items-center gap-2.5 mb-2 group w-fit"

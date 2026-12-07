@@ -351,7 +351,7 @@ export default function TournamentTabs({
                         <Medal className='w-4 h-4 text-yellow-500' />
                         <span className='text-xs font-black text-yellow-500 uppercase tracking-widest'>ŞAMPİYON</span>
                       </div>
-                      <Link href={`/oyuncular/${tWinners[0].profiles?.username}`} className='flex items-center gap-3 p-3 rounded-xl bg-yellow-500/5 hover:bg-yellow-500/10 border border-yellow-500/10 transition-colors'>
+                      <Link prefetch={false} href={`/oyuncular/${tWinners[0].profiles?.username}`} className='flex items-center gap-3 p-3 rounded-xl bg-yellow-500/5 hover:bg-yellow-500/10 border border-yellow-500/10 transition-colors'>
                         {tWinners[0].profiles?.avatar_url ? (
                           <img loading="lazy" decoding="async" alt="" src={avatarSrc(tWinners[0].profiles.avatar_url)} className='w-10 h-10 rounded-full' />
                         ) : (
@@ -371,7 +371,7 @@ export default function TournamentTabs({
                       </div>
                       <div className='grid grid-cols-2 gap-2'>
                         {tWinners.map((w: any) => (
-                          <Link key={w.id} href={`/oyuncular/${w.profiles?.username}`} className='flex items-center gap-2 p-2 rounded-lg bg-black/20 hover:bg-[#00e5ff]/10 border border-white/5 hover:border-[#00e5ff]/20 transition-colors'>
+                          <Link prefetch={false} key={w.id} href={`/oyuncular/${w.profiles?.username}`} className='flex items-center gap-2 p-2 rounded-lg bg-black/20 hover:bg-[#00e5ff]/10 border border-white/5 hover:border-[#00e5ff]/20 transition-colors'>
                             {w.profiles?.avatar_url ? <img loading="lazy" decoding="async" alt="" src={avatarSrc(w.profiles.avatar_url)} className='w-5 h-5 rounded-full' /> : <User className='w-5 h-5 p-1 bg-zinc-800 rounded-full text-zinc-400'/>}
                             <span className='text-[10px] font-bold text-zinc-300 truncate'>@{w.profiles?.username}</span>
                           </Link>
@@ -438,7 +438,7 @@ export default function TournamentTabs({
                           )}
 
                           <div className='grid grid-cols-2 gap-2 pt-2'>
-                            <Link
+                            <Link prefetch={false}
                               href={`/turnuvalar/${tour.id}`}
                               className='py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-black uppercase tracking-widest text-xs text-center transition-all flex items-center justify-center'
                             >
@@ -446,7 +446,7 @@ export default function TournamentTabs({
                             </Link>
 
                             {userApp ? (
-                              <Link
+                              <Link prefetch={false}
                                 href={`/turnuvalar/${tour.id}`}
                                 className='py-3 rounded-xl bg-[#00e5ff]/20 hover:bg-[#00e5ff]/30 border border-[#00e5ff]/30 text-[#00e5ff] font-black uppercase tracking-widest text-xs text-center transition-all flex items-center justify-center'
                               >
@@ -473,7 +473,7 @@ export default function TournamentTabs({
                   {/* 1V1 / KARMA Details Link */}
                   {activeTab !== 'NIGHT_CUP' && (
                     <div className='mt-auto pt-4 border-t border-white/5'>
-                      <Link
+                      <Link prefetch={false}
                         href={`/turnuvalar/${tour.id}`}
                         className='w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 text-zinc-400 hover:text-white font-bold uppercase tracking-wider text-xs text-center block transition-all'
                       >

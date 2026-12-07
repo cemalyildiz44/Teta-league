@@ -265,7 +265,7 @@ export default function ClientAccount({ profile, authUser, team, league, isCapta
           
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 text-[12px] font-[700] text-gray-500 uppercase tracking-widest">
             {team ? (
-              <Link href={`/takim/${team.slug}`} className="flex items-center gap-2 hover:text-white transition-colors">
+              <Link prefetch={false} href={`/takim/${team.slug}`} className="flex items-center gap-2 hover:text-white transition-colors">
                 <TeamLogo src={team.logo_url} name={team.name} size="xs" />
                 {team.name}
               </Link>
@@ -281,7 +281,7 @@ export default function ClientAccount({ profile, authUser, team, league, isCapta
 
         <div className="shrink-0 flex flex-col gap-2 w-full md:w-auto">
           {isCaptain && (
-            <Link
+            <Link prefetch={false}
               href="/takim/yonet"
               className="px-6 py-3 bg-gradient-to-r from-amber-500/20 to-amber-600/10 border border-amber-500/40 text-amber-400 hover:text-amber-300 hover:border-amber-400 hover:bg-amber-500/25 text-[10px] font-[900] tracking-[0.2em] uppercase rounded-xl transition-all text-center flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(245,158,11,0.15)] group"
             >
@@ -289,7 +289,7 @@ export default function ClientAccount({ profile, authUser, team, league, isCapta
               <span>KAPTAN PANELİ</span>
             </Link>
           )}
-          <Link href={`/oyuncular/${profile?.username}`} className="px-6 py-3 bg-[#00e5ff]/10 border border-[#00e5ff]/30 text-[#00e5ff] hover:bg-[#00e5ff]/20 text-[10px] font-[900] tracking-[0.2em] uppercase rounded-xl transition-all text-center">
+          <Link prefetch={false} href={`/oyuncular/${profile?.username}`} className="px-6 py-3 bg-[#00e5ff]/10 border border-[#00e5ff]/30 text-[#00e5ff] hover:bg-[#00e5ff]/20 text-[10px] font-[900] tracking-[0.2em] uppercase rounded-xl transition-all text-center">
             PROFİLİMİ GÖR
           </Link>
           <form action={logoutAction}>

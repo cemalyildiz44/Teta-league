@@ -26,13 +26,13 @@ export default function NotFound() {
           >
             Ana Sayfa
           </Link>
-          <Link
+          <Link prefetch={false}
             href="/ligler"
             className="px-6 py-3 rounded-xl border border-white/10 bg-white/5 text-white text-[13px] font-[800] uppercase tracking-wider hover:border-[#00e5ff]/40 hover:text-[#00e5ff] transition-colors"
           >
             Ligler
           </Link>
-          <Link
+          <Link prefetch={false}
             href="/oyuncular"
             className="px-6 py-3 rounded-xl border border-white/10 bg-white/5 text-white text-[13px] font-[800] uppercase tracking-wider hover:border-[#00e5ff]/40 hover:text-[#00e5ff] transition-colors"
           >

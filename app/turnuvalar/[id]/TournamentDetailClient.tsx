@@ -334,7 +334,7 @@ export default function TournamentDetailClient({
       <div className="max-w-[1400px] mx-auto px-4 lg:px-6 pt-6 pb-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-xs font-[800] text-zinc-400 uppercase tracking-widest">
-            <Link
+            <Link prefetch={false}
               href="/turnuvalar"
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-[#00e5ff]/10 border border-white/10 hover:border-[#00e5ff]/30 text-zinc-300 hover:text-[#00e5ff] transition-all"
             >
@@ -413,7 +413,7 @@ export default function TournamentDetailClient({
                 {/* Primary CTA & User Registration State */}
                 <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-xl">
                   {!currentUser ? (
-                    <Link
+                    <Link prefetch={false}
                       href={`/giris?redirectTo=${encodeURIComponent('/turnuvalar/' + tournament.id)}`}
                       className="px-6 py-4 rounded-xl bg-gradient-to-r from-[#00e5ff] to-cyan-400 text-black font-[900] uppercase tracking-wider text-xs text-center hover:brightness-110 hover:shadow-[0_0_25px_rgba(0,229,255,0.4)] transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
@@ -1008,7 +1008,7 @@ export default function TournamentDetailClient({
                           <span className="text-[10px] font-[900] text-gray-500 uppercase tracking-[0.2em] block mb-1">
                             TAKIM KAPTANI
                           </span>
-                          <Link
+                          <Link prefetch={false}
                             href={`/oyuncular/${app.applicant?.username || ''}`}
                             className="flex items-center gap-2 hover:text-[#00e5ff] transition-colors"
                           >
@@ -1031,7 +1031,7 @@ export default function TournamentDetailClient({
                             </span>
                             <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto no-scrollbar">
                               {app.players.map((p: any) => (
-                                <Link
+                                <Link prefetch={false}
                                   key={p.id}
                                   href={`/oyuncular/${p.profile?.username || ''}`}
                                   className="px-2 py-1 rounded-lg bg-white/5 hover:bg-cyan-500/10 border border-white/5 hover:border-cyan-500/20 text-[10px] font-bold text-zinc-300 transition-colors flex items-center gap-1.5"

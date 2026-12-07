@@ -5,7 +5,7 @@ import { ShieldAlert } from "lucide-react";
 import { calculateMarketValue, formatEuro, MarketValueInput } from "@/app/utils/marketValueCalculator";
 import { getPositionLabel } from "@/app/utils/positions";
 
-export const revalidate = 300; // 5 min; admin changes refresh the page right away (revalidatePath/Tag)
+export const revalidate = 900; // 15 min safety net; match approvals, transfers and edits refresh the page right away (revalidatePath/Tag)
 
 // Render each profile on its first visit and cache it (ISR); tabs are client-side, so no searchParams are read.
 export async function generateStaticParams() {

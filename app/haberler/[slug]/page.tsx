@@ -61,7 +61,7 @@ export async function generateMetadata({ params }: NewsDetailPageProps): Promise
   };
 }
 
-export const revalidate = 300; // 5 min; admin changes refresh the page right away (revalidatePath/Tag)
+export const revalidate = 900; // 15 min safety net; match approvals, transfers and edits refresh the page right away (revalidatePath/Tag)
 
 export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
   const { slug } = await params;
@@ -110,7 +110,7 @@ export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
         
         {/* Navigation & Category */}
         <div className="flex items-center justify-between">
-          <Link
+          <Link prefetch={false}
             href="/haberler"
             className="inline-flex items-center gap-2 text-sm font-bold text-gray-400 hover:text-[#00e5ff] transition-colors"
           >
@@ -178,7 +178,7 @@ export default async function NewsDetailPage({ params }: NewsDetailPageProps) {
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
               {otherNews.map((item) => (
-                <Link
+                <Link prefetch={false}
                   key={item.id}
                   href={`/haberler/${item.slug}`}
                   className="group block p-4 rounded-xl bg-[#0a1628] border border-white/5 hover:border-[#00e5ff]/40 transition-all"

@@ -4,7 +4,7 @@ import { createClient } from '@/utils/supabase/server';
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { logAdminAudit } from '@/lib/audit';
-import { revalidateMatchDependencies } from '@/lib/match-revalidation';
+import { revalidateMatchDependencies, revalidatePublicSite } from '@/lib/match-revalidation';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -226,6 +226,7 @@ export async function generateLeagueFixturesAction(
   });
 
   revalidatePath('/admin/fixtures');
+  revalidatePublicSite();
   revalidatePath('/admin/matches');
   return { success: 'Fikstür başarıyla oluşturuldu.', totalMatches: rowsToInsert.length };
 }
@@ -360,6 +361,7 @@ export async function updateFixtureAction(
   });
 
   revalidatePath('/admin/fixtures');
+  revalidatePublicSite();
   revalidatePath('/admin/matches');
   return { success: 'Fikstür başarıyla güncellendi.' };
 }
@@ -419,6 +421,7 @@ export async function deleteFixtureAction(fixtureId: string) {
   });
 
   revalidatePath('/admin/fixtures');
+  revalidatePublicSite();
   return { success: 'Fikstür başarıyla silindi.' };
 }
 
@@ -539,6 +542,7 @@ export async function updateFixtureScoreAction(
   }
 
   revalidatePath('/admin/fixtures');
+  revalidatePublicSite();
   revalidatePath('/admin/matches');
   return { success: 'Skor başarıyla kaydedildi.' };
 }

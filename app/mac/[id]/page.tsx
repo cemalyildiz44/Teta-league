@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react";
 import TeamLogo from "@/components/TeamLogo";
 import { slugify } from "@/app/lig/utils";
 
-export const revalidate = 300; // 5 min; admin changes refresh the page right away (revalidatePath/Tag)
+export const revalidate = 900; // 15 min safety net; match approvals, transfers and edits refresh the page right away (revalidatePath/Tag)
 
 import { getMatchById, getTeamById } from "@/lib/fetchers";
 import { avatarSrc } from '@/lib/avatar';

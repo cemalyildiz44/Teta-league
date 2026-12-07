@@ -107,7 +107,7 @@ export default async function SocialPage() {
           <div className="sticky top-24 space-y-4">
             <div className="client-glass p-2 rounded-xl border border-white/5 bg-[#01060b]">
               <nav className="flex flex-col gap-1 p-2">
-                <Link href="/sosyal" className="flex items-center gap-3 px-4 py-3 rounded-lg bg-white/5 group">
+                <Link prefetch={false} href="/sosyal" className="flex items-center gap-3 px-4 py-3 rounded-lg bg-white/5 group">
                   <div className="w-8 h-8 rounded-full bg-[#00e5ff] text-black flex items-center justify-center">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                   </div>
@@ -119,25 +119,25 @@ export default async function SocialPage() {
                   </div>
                   <span className="text-[13px] font-[800] tracking-widest uppercase text-gray-300 group-hover:text-white transition-colors">{user ? "Profilim" : "Giriş Yap"}</span>
                 </Link>
-                <Link href="/oyuncular" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 transition-colors group">
+                <Link prefetch={false} href="/oyuncular" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 transition-colors group">
                   <div className="w-8 h-8 rounded-full bg-white/5 text-gray-400 flex items-center justify-center group-hover:bg-emerald-400 group-hover:text-black transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                   </div>
                   <span className="text-[13px] font-[800] tracking-widest uppercase text-gray-300 group-hover:text-white transition-colors">Oyuncular</span>
                 </Link>
-                <Link href="/takimlar" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 transition-colors group">
+                <Link prefetch={false} href="/takimlar" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 transition-colors group">
                   <div className="w-8 h-8 rounded-full bg-white/5 text-gray-400 flex items-center justify-center group-hover:bg-amber-400 group-hover:text-black transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                   </div>
                   <span className="text-[13px] font-[800] tracking-widest uppercase text-gray-300 group-hover:text-white transition-colors">Takımlar</span>
                 </Link>
-                <Link href="/ligler" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 transition-colors group">
+                <Link prefetch={false} href="/ligler" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 transition-colors group">
                   <div className="w-8 h-8 rounded-full bg-white/5 text-gray-400 flex items-center justify-center group-hover:bg-[#00e5ff] group-hover:text-black transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
                   </div>
                   <span className="text-[13px] font-[800] tracking-widest uppercase text-gray-300 group-hover:text-white transition-colors">Ligler</span>
                 </Link>
-                <Link href="/turnuvalar" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 transition-colors group">
+                <Link prefetch={false} href="/turnuvalar" className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-white/5 transition-colors group">
                   <div className="w-8 h-8 rounded-full bg-white/5 text-gray-400 flex items-center justify-center group-hover:bg-purple-500 group-hover:text-white transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M8 21h8"></path><path d="M12 17v4"></path><path d="m11 5 1-3 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"></path><path d="m14 10 1-3 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"></path><path d="m7 12 1-3 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"></path></svg>
                   </div>
@@ -180,10 +180,10 @@ export default async function SocialPage() {
           
           {/* Mobile Quick Nav */}
           <div className="flex lg:hidden overflow-x-auto custom-scrollbar-hide gap-2 pb-4 -mx-4 px-4 snap-x">
-            <Link href="/sosyal" className="shrink-0 px-4 py-2 bg-[#00e5ff]/10 border border-[#00e5ff]/30 rounded-full text-[12px] font-bold tracking-widest text-[#00e5ff] uppercase snap-start">Ana Akış</Link>
+            <Link prefetch={false} href="/sosyal" className="shrink-0 px-4 py-2 bg-[#00e5ff]/10 border border-[#00e5ff]/30 rounded-full text-[12px] font-bold tracking-widest text-[#00e5ff] uppercase snap-start">Ana Akış</Link>
             <Link href={user ? "/profil" : "/giris"} className="shrink-0 px-4 py-2 bg-white/5 border border-white/10 rounded-full text-[12px] font-bold tracking-widest text-white uppercase snap-start">Profilim</Link>
-            <Link href="/oyuncular" className="shrink-0 px-4 py-2 bg-white/5 border border-white/10 rounded-full text-[12px] font-bold tracking-widest text-white uppercase snap-start">Oyuncular</Link>
-            <Link href="/takimlar" className="shrink-0 px-4 py-2 bg-white/5 border border-white/10 rounded-full text-[12px] font-bold tracking-widest text-white uppercase snap-start">Takımlar</Link>
+            <Link prefetch={false} href="/oyuncular" className="shrink-0 px-4 py-2 bg-white/5 border border-white/10 rounded-full text-[12px] font-bold tracking-widest text-white uppercase snap-start">Oyuncular</Link>
+            <Link prefetch={false} href="/takimlar" className="shrink-0 px-4 py-2 bg-white/5 border border-white/10 rounded-full text-[12px] font-bold tracking-widest text-white uppercase snap-start">Takımlar</Link>
           </div>
 
           <SocialFeed 
@@ -201,7 +201,7 @@ export default async function SocialPage() {
             <div className="client-glass p-5 rounded-xl border border-white/5 bg-[#01060b]">
               {currentUserProfile ? (
                 <div className="flex flex-col items-center">
-                  <Link href={`/oyuncular/${currentUserProfile.username}`} className="relative w-16 h-16 rounded-full overflow-hidden bg-black border border-white/10 group mb-3">
+                  <Link prefetch={false} href={`/oyuncular/${currentUserProfile.username}`} className="relative w-16 h-16 rounded-full overflow-hidden bg-black border border-white/10 group mb-3">
                     {currentUserProfile.avatar_url ? (
                       <img src={avatarSrc(currentUserProfile.avatar_url)} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
                     ) : (
@@ -210,7 +210,7 @@ export default async function SocialPage() {
                       </div>
                     )}
                   </Link>
-                  <Link href={`/oyuncular/${currentUserProfile.username}`} className="text-[15px] font-[900] text-white hover:text-[#00e5ff] transition-colors truncate w-full text-center">
+                  <Link prefetch={false} href={`/oyuncular/${currentUserProfile.username}`} className="text-[15px] font-[900] text-white hover:text-[#00e5ff] transition-colors truncate w-full text-center">
                     {currentUserProfile.username}
                   </Link>
                   <div className="flex items-center gap-2 mt-1 mb-4">
@@ -274,7 +274,7 @@ export default async function SocialPage() {
                 </h3>
                 <div className="space-y-4">
                   {popularWidgetPosts.map((p: any) => (
-                    <Link href={`/sosyal#post-${p.id}`} key={p.id} className="block group min-w-0">
+                    <Link prefetch={false} href={`/sosyal#post-${p.id}`} key={p.id} className="block group min-w-0">
                       <div className="flex items-start gap-3">
                         <div className="w-8 h-8 rounded-full bg-black overflow-hidden border border-white/10 shrink-0 group-hover:border-[#00e5ff]/50 transition-colors">
                           {p.author?.avatar_url ? (
@@ -302,7 +302,7 @@ export default async function SocialPage() {
               </h3>
               <div className="space-y-3">
                 {activePlayers && activePlayers.length > 0 ? activePlayers.map((ap: any) => (
-                  <Link href={`/oyuncular/${ap.username}`} key={ap.id} className="flex items-center gap-3 group min-w-0 p-1.5 -m-1.5 hover:bg-white/5 rounded-lg transition-colors">
+                  <Link prefetch={false} href={`/oyuncular/${ap.username}`} key={ap.id} className="flex items-center gap-3 group min-w-0 p-1.5 -m-1.5 hover:bg-white/5 rounded-lg transition-colors">
                     <div className="w-8 h-8 rounded-full bg-black overflow-hidden border border-white/10 shrink-0 group-hover:border-[#00e5ff]/50 transition-colors">
                       {ap.avatar_url ? (
                         <img loading="lazy" decoding="async" src={avatarSrc(ap.avatar_url)} alt="" className="w-full h-full object-cover" />
@@ -332,7 +332,7 @@ export default async function SocialPage() {
               </h3>
               <div className="space-y-3">
                 {newMembers && newMembers.length > 0 ? newMembers.map((ap: any) => (
-                  <Link href={`/oyuncular/${ap.username}`} key={ap.id} className="flex items-center gap-3 group min-w-0 p-1.5 -m-1.5 hover:bg-white/5 rounded-lg transition-colors">
+                  <Link prefetch={false} href={`/oyuncular/${ap.username}`} key={ap.id} className="flex items-center gap-3 group min-w-0 p-1.5 -m-1.5 hover:bg-white/5 rounded-lg transition-colors">
                     <div className="w-8 h-8 rounded-full bg-black overflow-hidden border border-white/10 shrink-0 group-hover:border-[#00e5ff]/50 transition-colors">
                       {ap.avatar_url ? (
                         <img loading="lazy" decoding="async" src={avatarSrc(ap.avatar_url)} alt="" className="w-full h-full object-cover" />

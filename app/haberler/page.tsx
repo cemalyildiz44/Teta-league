@@ -12,7 +12,7 @@ export const metadata = {
   alternates: { canonical: '/haberler' },
 };
 
-export const revalidate = 300; // 5 min; admin changes refresh the page right away (revalidatePath/Tag)
+export const revalidate = 900; // 15 min safety net; match approvals, transfers and edits refresh the page right away (revalidatePath/Tag)
 
 export default async function HaberlerPage({
   searchParams,

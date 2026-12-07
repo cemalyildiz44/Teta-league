@@ -176,7 +176,7 @@ export function PostItem({ post, currentUser, onDeletePost }: PostItemProps) {
 
       {/* HEADER */}
       <div className="flex justify-between items-start mb-3">
-        <Link href={`/oyuncular/${post.author?.username}`} className="flex items-center gap-3 group min-w-0 flex-1">
+        <Link prefetch={false} href={`/oyuncular/${post.author?.username}`} className="flex items-center gap-3 group min-w-0 flex-1">
           <div className="w-10 h-10 md:w-11 md:h-11 rounded-full overflow-hidden bg-black border border-white/10 shrink-0 group-hover:border-[#00e5ff]/50 transition-colors shadow-sm">
             {post.author?.avatar_url ? (
               <img loading="lazy" decoding="async" src={avatarSrc(post.author.avatar_url)} alt="" className="w-full h-full object-cover" />
@@ -323,7 +323,7 @@ export function PostItem({ post, currentUser, onDeletePost }: PostItemProps) {
             <div className="space-y-3 mt-4">
               {comments.map((comment: any) => (
                 <div key={comment.id} className="flex items-start gap-3 group/comment bg-white/[0.02] p-3 rounded-lg border border-white/5">
-                  <Link href={`/oyuncular/${comment.author?.username}`} className="shrink-0">
+                  <Link prefetch={false} href={`/oyuncular/${comment.author?.username}`} className="shrink-0">
                     {comment.author?.avatar_url ? (
                       <img loading="lazy" decoding="async" src={avatarSrc(comment.author.avatar_url)} alt="" className="w-8 h-8 rounded-full border border-white/10 object-cover" />
                     ) : (
@@ -334,7 +334,7 @@ export function PostItem({ post, currentUser, onDeletePost }: PostItemProps) {
                   </Link>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <Link href={`/oyuncular/${comment.author?.username}`} className="font-bold text-white text-[12px] hover:text-[#00e5ff] transition-colors truncate">
+                      <Link prefetch={false} href={`/oyuncular/${comment.author?.username}`} className="font-bold text-white text-[12px] hover:text-[#00e5ff] transition-colors truncate">
                         {comment.author?.username}
                       </Link>
                       <span className="text-[10px] text-gray-500 font-bold uppercase tracking-widest shrink-0">
