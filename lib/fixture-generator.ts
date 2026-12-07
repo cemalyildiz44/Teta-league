@@ -25,8 +25,9 @@ export interface MondaySessionSlot {
  * Postponement: Offset 1 week (26.10.2026 skipped due to postponement).
  * Sessions 2-4: Weeks 4-12 (3 matches per Monday: 22:30, 23:00, 23:30 TRT).
  * Devre Arası (Mid-Season Break): Offset 5 weeks (23.11.2026, 1 full Monday skipped, no fixtures).
- * Sessions 5-6: Weeks 13-18 (3 matches per Monday: 22:30, 23:00, 23:30 TRT).
- * Sessions 7-8: Weeks 19-22 (2 matches per Monday: 22:30, 23:00 TRT).
+ * Transfer week: Offset 6 weeks (30.11.2026, no matches were played), so weeks 13-22 start one Monday later.
+ * Sessions 5-6: Weeks 13-18 (3 matches per Monday: 22:30, 23:00, 23:30 TRT, from 07.12.2026).
+ * Sessions 7-8: Weeks 19-22 (2 matches per Monday: 22:30, 23:00 TRT), the last one on 28.12.2026.
  *
  * TRT is UTC+3 (permanently, no DST):
  * - 22:30 TRT = 19:30 UTC
@@ -54,20 +55,21 @@ export const MONDAY_SESSIONS_CONFIG: Record<
   12: { session: 4, offsetWeeks: 4, timeTRT: '23:30', utcHour: 20, utcMinute: 30 },
 
   // Offset 5 weeks (23.11.2026) = DEVRE ARASI / Mid-Season Break (Skipped Monday, no fixtures)
+  // Offset 6 weeks (30.11.2026) = Transfer week, no matches were played (skipped Monday)
 
-  13: { session: 5, offsetWeeks: 6, timeTRT: '22:30', utcHour: 19, utcMinute: 30 },
-  14: { session: 5, offsetWeeks: 6, timeTRT: '23:00', utcHour: 20, utcMinute: 0 },
-  15: { session: 5, offsetWeeks: 6, timeTRT: '23:30', utcHour: 20, utcMinute: 30 },
+  13: { session: 5, offsetWeeks: 7, timeTRT: '22:30', utcHour: 19, utcMinute: 30 },
+  14: { session: 5, offsetWeeks: 7, timeTRT: '23:00', utcHour: 20, utcMinute: 0 },
+  15: { session: 5, offsetWeeks: 7, timeTRT: '23:30', utcHour: 20, utcMinute: 30 },
 
-  16: { session: 6, offsetWeeks: 7, timeTRT: '22:30', utcHour: 19, utcMinute: 30 },
-  17: { session: 6, offsetWeeks: 7, timeTRT: '23:00', utcHour: 20, utcMinute: 0 },
-  18: { session: 6, offsetWeeks: 7, timeTRT: '23:30', utcHour: 20, utcMinute: 30 },
+  16: { session: 6, offsetWeeks: 8, timeTRT: '22:30', utcHour: 19, utcMinute: 30 },
+  17: { session: 6, offsetWeeks: 8, timeTRT: '23:00', utcHour: 20, utcMinute: 0 },
+  18: { session: 6, offsetWeeks: 8, timeTRT: '23:30', utcHour: 20, utcMinute: 30 },
 
-  19: { session: 7, offsetWeeks: 8, timeTRT: '22:30', utcHour: 19, utcMinute: 30 },
-  20: { session: 7, offsetWeeks: 8, timeTRT: '23:00', utcHour: 20, utcMinute: 0 },
+  19: { session: 7, offsetWeeks: 9, timeTRT: '22:30', utcHour: 19, utcMinute: 30 },
+  20: { session: 7, offsetWeeks: 9, timeTRT: '23:00', utcHour: 20, utcMinute: 0 },
 
-  21: { session: 8, offsetWeeks: 9, timeTRT: '22:30', utcHour: 19, utcMinute: 30 },
-  22: { session: 8, offsetWeeks: 9, timeTRT: '23:00', utcHour: 20, utcMinute: 0 },
+  21: { session: 8, offsetWeeks: 10, timeTRT: '22:30', utcHour: 19, utcMinute: 30 },
+  22: { session: 8, offsetWeeks: 10, timeTRT: '23:00', utcHour: 20, utcMinute: 0 },
 };
 
 /**

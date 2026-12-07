@@ -36,19 +36,19 @@ assert.equal(MONDAY_SESSIONS_CONFIG[12].offsetWeeks, 4, 'Hafta 12: offsetWeeks 4
 const breakInfo = getMidSeasonBreakInfo('2026-10-19');
 assert.equal(breakInfo.breakMondayDate, '2026-11-23', 'Devre arası 23.11.2026 tarihine ötelenmeli');
 
-assert.equal(MONDAY_SESSIONS_CONFIG[13].offsetWeeks, 6, 'Hafta 13: offsetWeeks 6 olmalı (30.11.2026)');
-assert.equal(MONDAY_SESSIONS_CONFIG[14].offsetWeeks, 6, 'Hafta 14: offsetWeeks 6 olmalı (30.11.2026)');
-assert.equal(MONDAY_SESSIONS_CONFIG[15].offsetWeeks, 6, 'Hafta 15: offsetWeeks 6 olmalı (30.11.2026)');
+assert.equal(MONDAY_SESSIONS_CONFIG[13].offsetWeeks, 7, 'Hafta 13: offsetWeeks 7 olmalı (07.12.2026)');
+assert.equal(MONDAY_SESSIONS_CONFIG[14].offsetWeeks, 7, 'Hafta 14: offsetWeeks 7 olmalı (07.12.2026)');
+assert.equal(MONDAY_SESSIONS_CONFIG[15].offsetWeeks, 7, 'Hafta 15: offsetWeeks 7 olmalı (07.12.2026)');
 
-assert.equal(MONDAY_SESSIONS_CONFIG[16].offsetWeeks, 7, 'Hafta 16: offsetWeeks 7 olmalı (07.12.2026)');
-assert.equal(MONDAY_SESSIONS_CONFIG[17].offsetWeeks, 7, 'Hafta 17: offsetWeeks 7 olmalı (07.12.2026)');
-assert.equal(MONDAY_SESSIONS_CONFIG[18].offsetWeeks, 7, 'Hafta 18: offsetWeeks 7 olmalı (07.12.2026)');
+assert.equal(MONDAY_SESSIONS_CONFIG[16].offsetWeeks, 8, 'Hafta 16: offsetWeeks 8 olmalı (14.12.2026)');
+assert.equal(MONDAY_SESSIONS_CONFIG[17].offsetWeeks, 8, 'Hafta 17: offsetWeeks 8 olmalı (14.12.2026)');
+assert.equal(MONDAY_SESSIONS_CONFIG[18].offsetWeeks, 8, 'Hafta 18: offsetWeeks 8 olmalı (14.12.2026)');
 
-assert.equal(MONDAY_SESSIONS_CONFIG[19].offsetWeeks, 8, 'Hafta 19: offsetWeeks 8 olmalı (14.12.2026)');
-assert.equal(MONDAY_SESSIONS_CONFIG[20].offsetWeeks, 8, 'Hafta 20: offsetWeeks 8 olmalı (14.12.2026)');
+assert.equal(MONDAY_SESSIONS_CONFIG[19].offsetWeeks, 9, 'Hafta 19: offsetWeeks 9 olmalı (21.12.2026)');
+assert.equal(MONDAY_SESSIONS_CONFIG[20].offsetWeeks, 9, 'Hafta 20: offsetWeeks 9 olmalı (21.12.2026)');
 
-assert.equal(MONDAY_SESSIONS_CONFIG[21].offsetWeeks, 9, 'Hafta 21: offsetWeeks 9 olmalı (21.12.2026)');
-assert.equal(MONDAY_SESSIONS_CONFIG[22].offsetWeeks, 9, 'Hafta 22: offsetWeeks 9 olmalı (21.12.2026)');
+assert.equal(MONDAY_SESSIONS_CONFIG[21].offsetWeeks, 10, 'Hafta 21: offsetWeeks 10 olmalı (28.12.2026)');
+assert.equal(MONDAY_SESSIONS_CONFIG[22].offsetWeeks, 10, 'Hafta 22: offsetWeeks 10 olmalı (28.12.2026)');
 
 console.log('  [PASS] Tüm hafta oturumları, devre arası ve offset değerleri yeni ertelenen takvime %100 uyumlu.');
 
@@ -102,23 +102,20 @@ const expectedWeeksMap = {
   11: { date: '2026-11-16', status: 'SCHEDULED' },
   12: { date: '2026-11-16', status: 'SCHEDULED' },
 
-  // 1 Hafta ertelenen 13-15. haftalar (23.11.2026 -> 30.11.2026)
-  13: { date: '2026-11-30', status: 'SCHEDULED' },
-  14: { date: '2026-11-30', status: 'SCHEDULED' },
-  15: { date: '2026-11-30', status: 'SCHEDULED' },
+  // Transfer haftası (30.11.2026) maç oynanmadığı için 13-22. haftalar 1 hafta daha ertelendi
+  13: { date: '2026-12-07', status: 'SCHEDULED' },
+  14: { date: '2026-12-07', status: 'SCHEDULED' },
+  15: { date: '2026-12-07', status: 'SCHEDULED' },
 
-  // 1 Hafta ertelenen 16-18. haftalar (30.11.2026 -> 07.12.2026)
-  16: { date: '2026-12-07', status: 'SCHEDULED' },
-  17: { date: '2026-12-07', status: 'SCHEDULED' },
-  18: { date: '2026-12-07', status: 'SCHEDULED' },
+  16: { date: '2026-12-14', status: 'SCHEDULED' },
+  17: { date: '2026-12-14', status: 'SCHEDULED' },
+  18: { date: '2026-12-14', status: 'SCHEDULED' },
 
-  // 1 Hafta ertelenen 19-20. haftalar (07.12.2026 -> 14.12.2026)
-  19: { date: '2026-12-14', status: 'SCHEDULED' },
-  20: { date: '2026-12-14', status: 'SCHEDULED' },
+  19: { date: '2026-12-21', status: 'SCHEDULED' },
+  20: { date: '2026-12-21', status: 'SCHEDULED' },
 
-  // 1 Hafta ertelenen 21-22. haftalar (14.12.2026 -> 21.12.2026)
-  21: { date: '2026-12-21', status: 'SCHEDULED' },
-  22: { date: '2026-12-21', status: 'SCHEDULED' },
+  21: { date: '2026-12-28', status: 'SCHEDULED' },
+  22: { date: '2026-12-28', status: 'SCHEDULED' },
 };
 
 const leagueMap = new Map(leagues.map(l => [l.id, l.name]));
