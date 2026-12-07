@@ -256,6 +256,10 @@ content_path = "./supabase/templates/confirmation.html"
 subject = "Teta League — Doğrulama Kodunuz"
 content_path = "./supabase/templates/magic_link.html"
 
+[auth.email.template.recovery]
+subject = "Teta League — Şifreni Sıfırla"
+content_path = "./supabase/templates/recovery.html"
+
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]
 # enabled = true
