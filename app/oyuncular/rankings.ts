@@ -238,7 +238,7 @@ export const getCachedPlayerRankings = unstable_cache(
   ['player-rankings-leaderboard'],
   {
     tags: ['player-rankings'],
-    revalidate: 300,
+    revalidate: 900,
   }
 );
 

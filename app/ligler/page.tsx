@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import LeagueRulesButton from "@/components/LeagueRulesButton";
 
-export const revalidate = 300; // 5 min; admin changes refresh the page right away (revalidatePath/Tag)
+export const revalidate = 900; // 15 min safety net; admin changes refresh the page right away (revalidatePath/Tag)
 import { slugify } from "@/app/lig/utils";
 
 export const metadata = {

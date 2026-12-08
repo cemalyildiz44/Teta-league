@@ -1,9 +1,9 @@
 import { createPublicClient } from '@/utils/supabase/public';
 import { getCachedPlayerRankings } from '@/app/oyuncular/rankings';
 
-// Public search index (players and teams) for the site search. Cached for 5 minutes, so opening the search
+// Public search index (players and teams) for the site search. Cached for 15 minutes, so opening the search
 // never runs a query per visitor or per keystroke; the browser keeps the list and filters it locally.
-export const revalidate = 300;
+export const revalidate = 900;
 
 export interface SearchIndex {
   players: { u: string; a: string | null; t: string | null; p: string | null }[];
@@ -30,6 +30,6 @@ export async function GET() {
   };
 
   return Response.json(body, {
-    headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600' },
+    headers: { 'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=3600' },
   });
 }

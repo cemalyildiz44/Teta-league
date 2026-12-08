@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { logoutAction } from '@/app/auth/actions';
 import type { HeaderData } from '@/lib/fetchers';
+import { hasSupabaseAuthCookie } from '@/lib/auth-cookies';
 
 export interface HeaderSession extends HeaderData {
   user: { id: string; email: string | null; user_metadata: { username: string | null } } | null;
@@ -17,6 +18,18 @@ const MAX_AGE_MS = 60_000;
 const REFRESH_PATH_PREFIXES = ['/giris', '/kayit', '/sifre', '/auth', '/profil', '/bildirimler'];
 const affectsSession = (path: string | null) => !!path && REFRESH_PATH_PREFIXES.some((p) => path.startsWith(p));
 
+// The sign-in session lives in a cookie the browser can read. Without it nobody is signed in, so there is nothing to ask
+// the server for: visitors who are not signed in no longer trigger /api/session at all.
+const hasSessionCookie = () =>
+  typeof document !== 'undefined' &&
+  hasSupabaseAuthCookie(
+    document.cookie
+      .split(';')
+      .map((part) => part.trim().split('=')[0])
+      .filter(Boolean)
+      .map((name) => ({ name }))
+  );
+
 /**
  * Loads the signed-in user's header data from /api/session. Only the very first load shows the loading state;
  * later refreshes keep the current data on screen.
@@ -30,6 +43,11 @@ export function useHeaderSession(pathname: string) {
 
   const refresh = useCallback(() => {
     inFlight.current?.abort();
+    if (!hasSessionCookie()) {
+      setSession(SIGNED_OUT);
+      setLoading(false);
+      return;
+    }
     const controller = new AbortController();
     inFlight.current = controller;
     fetch('/api/session', { cache: 'no-store', signal: controller.signal })

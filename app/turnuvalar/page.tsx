@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 // Public data only, so the page is cached like the rest of the site; the signed-in user is read in the browser.
 // Tournament actions call revalidatePath('/turnuvalar'), so applications show up right away.
-export const revalidate = 300;
+export const revalidate = 900;
 
 export default async function TurnuvalarPage() {
   const supabase = createPublicClient();
