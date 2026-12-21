@@ -26,8 +26,9 @@ export interface MondaySessionSlot {
  * Sessions 2-4: Weeks 4-12 (3 matches per Monday: 22:30, 23:00, 23:30 TRT).
  * Devre Arası (Mid-Season Break): Offset 5 weeks (23.11.2026, 1 full Monday skipped, no fixtures).
  * Transfer week: Offset 6 weeks (30.11.2026, no matches were played), so weeks 13-22 start one Monday later.
- * Sessions 5-6: Weeks 13-18 (3 matches per Monday: 22:30, 23:00, 23:30 TRT, from 07.12.2026).
- * Sessions 7-8: Weeks 19-22 (2 matches per Monday: 22:30, 23:00 TRT), the last one on 28.12.2026.
+ * Postponement: the 14.12.2026 matches were not played, so weeks 16-22 moved one more Monday later.
+ * Sessions 5-6: Weeks 13-18 (3 matches per Monday: 22:30, 23:00, 23:30 TRT, weeks 13-15 on 07.12.2026, weeks 16-18 on 21.12.2026).
+ * Sessions 7-8: Weeks 19-22 (2 matches per Monday: 22:30, 23:00 TRT), 28.12.2026 and 04.01.2027.
  *
  * TRT is UTC+3 (permanently, no DST):
  * - 22:30 TRT = 19:30 UTC
@@ -61,15 +62,15 @@ export const MONDAY_SESSIONS_CONFIG: Record<
   14: { session: 5, offsetWeeks: 7, timeTRT: '23:00', utcHour: 20, utcMinute: 0 },
   15: { session: 5, offsetWeeks: 7, timeTRT: '23:30', utcHour: 20, utcMinute: 30 },
 
-  16: { session: 6, offsetWeeks: 8, timeTRT: '22:30', utcHour: 19, utcMinute: 30 },
-  17: { session: 6, offsetWeeks: 8, timeTRT: '23:00', utcHour: 20, utcMinute: 0 },
-  18: { session: 6, offsetWeeks: 8, timeTRT: '23:30', utcHour: 20, utcMinute: 30 },
+  16: { session: 6, offsetWeeks: 9, timeTRT: '22:30', utcHour: 19, utcMinute: 30 },
+  17: { session: 6, offsetWeeks: 9, timeTRT: '23:00', utcHour: 20, utcMinute: 0 },
+  18: { session: 6, offsetWeeks: 9, timeTRT: '23:30', utcHour: 20, utcMinute: 30 },
 
-  19: { session: 7, offsetWeeks: 9, timeTRT: '22:30', utcHour: 19, utcMinute: 30 },
-  20: { session: 7, offsetWeeks: 9, timeTRT: '23:00', utcHour: 20, utcMinute: 0 },
+  19: { session: 7, offsetWeeks: 10, timeTRT: '22:30', utcHour: 19, utcMinute: 30 },
+  20: { session: 7, offsetWeeks: 10, timeTRT: '23:00', utcHour: 20, utcMinute: 0 },
 
-  21: { session: 8, offsetWeeks: 10, timeTRT: '22:30', utcHour: 19, utcMinute: 30 },
-  22: { session: 8, offsetWeeks: 10, timeTRT: '23:00', utcHour: 20, utcMinute: 0 },
+  21: { session: 8, offsetWeeks: 11, timeTRT: '22:30', utcHour: 19, utcMinute: 30 },
+  22: { session: 8, offsetWeeks: 11, timeTRT: '23:00', utcHour: 20, utcMinute: 0 },
 };
 
 /**
@@ -89,7 +90,7 @@ export function getMondaySessionDetails(weekNumber: number): {
   const extraWeeks = weekNumber - 22;
   const extraSessions = Math.floor((extraWeeks - 1) / 2) + 1;
   const session = 8 + extraSessions;
-  const offsetWeeks = 9 + extraSessions;
+  const offsetWeeks = 10 + extraSessions;
   const slotInSession = (extraWeeks - 1) % 2;
   const timeTRT = slotInSession === 0 ? '22:30' : '23:00';
   const utcHour = slotInSession === 0 ? 19 : 20;

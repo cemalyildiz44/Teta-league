@@ -40,15 +40,15 @@ assert.equal(MONDAY_SESSIONS_CONFIG[13].offsetWeeks, 7, 'Hafta 13: offsetWeeks 7
 assert.equal(MONDAY_SESSIONS_CONFIG[14].offsetWeeks, 7, 'Hafta 14: offsetWeeks 7 olmalı (07.12.2026)');
 assert.equal(MONDAY_SESSIONS_CONFIG[15].offsetWeeks, 7, 'Hafta 15: offsetWeeks 7 olmalı (07.12.2026)');
 
-assert.equal(MONDAY_SESSIONS_CONFIG[16].offsetWeeks, 8, 'Hafta 16: offsetWeeks 8 olmalı (14.12.2026)');
-assert.equal(MONDAY_SESSIONS_CONFIG[17].offsetWeeks, 8, 'Hafta 17: offsetWeeks 8 olmalı (14.12.2026)');
-assert.equal(MONDAY_SESSIONS_CONFIG[18].offsetWeeks, 8, 'Hafta 18: offsetWeeks 8 olmalı (14.12.2026)');
+assert.equal(MONDAY_SESSIONS_CONFIG[16].offsetWeeks, 9, 'Hafta 16: offsetWeeks 9 olmalı (21.12.2026)');
+assert.equal(MONDAY_SESSIONS_CONFIG[17].offsetWeeks, 9, 'Hafta 17: offsetWeeks 9 olmalı (21.12.2026)');
+assert.equal(MONDAY_SESSIONS_CONFIG[18].offsetWeeks, 9, 'Hafta 18: offsetWeeks 9 olmalı (21.12.2026)');
 
-assert.equal(MONDAY_SESSIONS_CONFIG[19].offsetWeeks, 9, 'Hafta 19: offsetWeeks 9 olmalı (21.12.2026)');
-assert.equal(MONDAY_SESSIONS_CONFIG[20].offsetWeeks, 9, 'Hafta 20: offsetWeeks 9 olmalı (21.12.2026)');
+assert.equal(MONDAY_SESSIONS_CONFIG[19].offsetWeeks, 10, 'Hafta 19: offsetWeeks 10 olmalı (28.12.2026)');
+assert.equal(MONDAY_SESSIONS_CONFIG[20].offsetWeeks, 10, 'Hafta 20: offsetWeeks 10 olmalı (28.12.2026)');
 
-assert.equal(MONDAY_SESSIONS_CONFIG[21].offsetWeeks, 10, 'Hafta 21: offsetWeeks 10 olmalı (28.12.2026)');
-assert.equal(MONDAY_SESSIONS_CONFIG[22].offsetWeeks, 10, 'Hafta 22: offsetWeeks 10 olmalı (28.12.2026)');
+assert.equal(MONDAY_SESSIONS_CONFIG[21].offsetWeeks, 11, 'Hafta 21: offsetWeeks 11 olmalı (04.01.2027)');
+assert.equal(MONDAY_SESSIONS_CONFIG[22].offsetWeeks, 11, 'Hafta 22: offsetWeeks 11 olmalı (04.01.2027)');
 
 console.log('  [PASS] Tüm hafta oturumları, devre arası ve offset değerleri yeni ertelenen takvime %100 uyumlu.');
 
@@ -107,15 +107,15 @@ const expectedWeeksMap = {
   14: { date: '2026-12-07', status: 'SCHEDULED' },
   15: { date: '2026-12-07', status: 'SCHEDULED' },
 
-  16: { date: '2026-12-14', status: 'SCHEDULED' },
-  17: { date: '2026-12-14', status: 'SCHEDULED' },
-  18: { date: '2026-12-14', status: 'SCHEDULED' },
+  16: { date: '2026-12-21', status: 'SCHEDULED' },
+  17: { date: '2026-12-21', status: 'SCHEDULED' },
+  18: { date: '2026-12-21', status: 'SCHEDULED' },
 
-  19: { date: '2026-12-21', status: 'SCHEDULED' },
-  20: { date: '2026-12-21', status: 'SCHEDULED' },
+  19: { date: '2026-12-28', status: 'SCHEDULED' },
+  20: { date: '2026-12-28', status: 'SCHEDULED' },
 
-  21: { date: '2026-12-28', status: 'SCHEDULED' },
-  22: { date: '2026-12-28', status: 'SCHEDULED' },
+  21: { date: '2027-01-04', status: 'SCHEDULED' },
+  22: { date: '2027-01-04', status: 'SCHEDULED' },
 };
 
 const leagueMap = new Map(leagues.map(l => [l.id, l.name]));
