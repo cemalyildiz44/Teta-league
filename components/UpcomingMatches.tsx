@@ -116,7 +116,10 @@ export default async function UpcomingMatches() {
         <div className="flex items-center justify-between">
           <h2 className="text-[28px] font-[800] tracking-wide text-white">HAFTANIN MAÇLARI</h2>
         </div>
-        <div className="empty-state !py-8"><span className="empty-state-title">Veri Bekleniyor</span><span className="empty-state-desc">Yaklaşan maç bulunmuyor.</span></div>
+        <div className="empty-state !py-8">
+          <span className="empty-state-title">Sezon 7&apos;de Görüşmek Üzere</span>
+          <span className="empty-state-desc">Sezon 6 tamamlandı. Yeni sezon maçları yakında açıklanacak.</span>
+        </div>
       </div>
     );
   }
