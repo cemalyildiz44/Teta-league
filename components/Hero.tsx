@@ -724,7 +724,7 @@ export default function Hero() {
         <div className="flex items-center justify-center gap-4 mb-5 md:mb-7">
           <span aria-hidden="true" className="h-px w-8 sm:w-14 bg-gradient-to-r from-transparent to-amber-300/60" />
           <span className="font-extrabold tracking-[0.28em] text-[11px] sm:text-xs uppercase">
-            <span className="text-amber-200">MUTLU NOELLER</span>
+            <span className="text-amber-200">MUTLU YILLAR</span>
             <span className="text-white/30 mx-2">/</span>
             <span className="text-[#00e5ff]">TETA LEAGUE</span>
           </span>
