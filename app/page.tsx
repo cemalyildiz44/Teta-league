@@ -6,6 +6,8 @@ import Standings from "@/components/Standings";
 import RecentTransfers from "@/components/RecentTransfers";
 import SocialFeed from "@/components/SocialFeed";
 import Hero from "@/components/Hero";
+import HolidaySnowfall from "@/components/HolidaySnowfall";
+import SeasonChampionsBanner from "@/components/SeasonChampionsBanner";
 import type { Metadata } from "next";
 import { getCanonicalSiteUrl } from "@/lib/site-url";
 import { buildOpenGraph, HOME_DESCRIPTION, HOME_TITLE, SITE_NAME } from "@/lib/seo";
@@ -46,32 +48,36 @@ export default async function Home() {
   };
 
   return (
-    <div className="w-full flex flex-col page-enter">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
-      <Hero />
-      <div className="mx-auto max-w-[1500px] w-full px-4 lg:px-6 py-12 md:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px] gap-8 xl:gap-12">
-        
-          {/* MAIN COLUMN: Standings, UpcomingMatches, MiniStats, News */}
-          <div className="space-y-10 xl:space-y-12">
-            <Standings />
-            <UpcomingMatches />
-            <MiniStats />
-            <NewsSection />
-          </div>
+    <>
+      <HolidaySnowfall />
+      <div className="w-full flex flex-col page-enter">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        />
+        <Hero />
+        <SeasonChampionsBanner />
+        <div className="mx-auto max-w-[1500px] w-full px-4 lg:px-6 py-10 md:py-14">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px] gap-8 xl:gap-12">
+          
+            {/* MAIN COLUMN: Standings, UpcomingMatches, MiniStats, News */}
+            <div className="space-y-10 xl:space-y-12">
+              <Standings />
+              <UpcomingMatches />
+              <MiniStats />
+              <NewsSection />
+            </div>
 
-          {/* RIGHT SIDEBAR: Rewards, Transfers, Social */}
-          <div className="space-y-10 xl:space-y-12">
-            <Rewards />
-            <RecentTransfers />
-            <SocialFeed />
+            {/* RIGHT SIDEBAR: Rewards, Transfers, Social */}
+            <div className="space-y-10 xl:space-y-12">
+              <Rewards />
+              <RecentTransfers />
+              <SocialFeed />
+            </div>
+          
           </div>
-        
         </div>
       </div>
-    </div>
+    </>
   );
 }

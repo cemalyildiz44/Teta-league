@@ -14,9 +14,47 @@ const SAFE_SPAWN_POINTS = [
   { x: 570, y: 190 }, // Center-right attacking zone
 ];
 
+interface HeroParticle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  life: number;
+  maxLife: number;
+  color: string;
+  kind: "frost" | "confetti";
+  rot: number;
+  vrot: number;
+}
+
+// Delicate catenary string lights draped across the top edge of the Hero (1440x48 viewBox)
+const HOLIDAY_LIGHT_BULBS = [
+  { x: 45, y: 15, color: "#fde68a", glow: "rgba(251,191,36,0.65)", delay: "0s" },
+  { x: 120, y: 27, color: "#67e8f9", glow: "rgba(0,229,255,0.65)", delay: "0.45s" },
+  { x: 195, y: 34, color: "#fde68a", glow: "rgba(251,191,36,0.65)", delay: "1.1s" },
+  { x: 270, y: 31, color: "#ffffff", glow: "rgba(255,255,255,0.6)", delay: "1.7s" },
+  { x: 345, y: 21, color: "#67e8f9", glow: "rgba(0,229,255,0.65)", delay: "0.7s" },
+  { x: 420, y: 14, color: "#fde68a", glow: "rgba(251,191,36,0.65)", delay: "2.1s" },
+  { x: 495, y: 25, color: "#67e8f9", glow: "rgba(0,229,255,0.65)", delay: "0.3s" },
+  { x: 570, y: 33, color: "#fde68a", glow: "rgba(251,191,36,0.65)", delay: "1.4s" },
+  { x: 645, y: 31, color: "#ffffff", glow: "rgba(255,255,255,0.6)", delay: "0.9s" },
+  { x: 720, y: 20, color: "#67e8f9", glow: "rgba(0,229,255,0.65)", delay: "1.95s" },
+  { x: 795, y: 15, color: "#fde68a", glow: "rgba(251,191,36,0.65)", delay: "0.2s" },
+  { x: 870, y: 27, color: "#67e8f9", glow: "rgba(0,229,255,0.65)", delay: "1.3s" },
+  { x: 945, y: 34, color: "#fde68a", glow: "rgba(251,191,36,0.65)", delay: "2.4s" },
+  { x: 1020, y: 30, color: "#ffffff", glow: "rgba(255,255,255,0.6)", delay: "0.6s" },
+  { x: 1095, y: 19, color: "#67e8f9", glow: "rgba(0,229,255,0.65)", delay: "1.6s" },
+  { x: 1170, y: 16, color: "#fde68a", glow: "rgba(251,191,36,0.65)", delay: "0.85s" },
+  { x: 1245, y: 28, color: "#67e8f9", glow: "rgba(0,229,255,0.65)", delay: "2.05s" },
+  { x: 1320, y: 33, color: "#fde68a", glow: "rgba(251,191,36,0.65)", delay: "0.35s" },
+  { x: 1395, y: 22, color: "#67e8f9", glow: "rgba(0,229,255,0.65)", delay: "1.5s" },
+];
+
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const fxCanvasRef = useRef<HTMLCanvasElement>(null);
   const ballRef = useRef<HTMLDivElement>(null);
   const trailRef = useRef<HTMLDivElement>(null);
   const goalBadgeRef = useRef<HTMLDivElement>(null);
@@ -29,6 +67,7 @@ export default function Hero() {
   const trailPosRef = useRef({ x: 500, y: 250 });
   const bounceFlashRef = useRef(0);
   const isInteractiveRef = useRef(false);
+  const particlesRef = useRef<HeroParticle[]>([]);
 
   // Goal sequence state
   const isGoalActiveRef = useRef(false);
@@ -53,6 +92,114 @@ export default function Hero() {
     trailPosRef.current = { x: 500, y: 250 };
 
     let animationFrameId: number;
+    let fxWidth = 0;
+    let fxHeight = 0;
+
+    const syncFxCanvas = (w: number, h: number) => {
+      const fxCanvas = fxCanvasRef.current;
+      if (!fxCanvas) return null;
+      const rw = Math.max(1, Math.round(w));
+      const rh = Math.max(1, Math.round(h));
+      if (rw !== fxWidth || rh !== fxHeight) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        fxWidth = rw;
+        fxHeight = rh;
+        fxCanvas.width = Math.floor(rw * dpr);
+        fxCanvas.height = Math.floor(rh * dpr);
+        const ctx = fxCanvas.getContext("2d");
+        if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return ctx;
+      }
+      return fxCanvas.getContext("2d");
+    };
+
+    const spawnFrostTrail = (px: number, py: number, speed: number) => {
+      const count = speed > 8 ? 2 : 1;
+      for (let i = 0; i < count; i++) {
+        particlesRef.current.push({
+          x: px + (Math.random() - 0.5) * 10,
+          y: py + (Math.random() - 0.5) * 10,
+          vx: (Math.random() - 0.5) * 0.7,
+          vy: (Math.random() - 0.5) * 0.7 - 0.15,
+          size: 1.5 + Math.random() * 2.2,
+          life: 0,
+          maxLife: 24 + Math.random() * 20,
+          color: Math.random() < 0.55 ? "#a5f3fc" : "#ffffff",
+          kind: "frost",
+          rot: 0,
+          vrot: 0,
+        });
+      }
+      if (particlesRef.current.length > 220) {
+        particlesRef.current.splice(0, particlesRef.current.length - 220);
+      }
+    };
+
+    const spawnGoalBurst = (px: number, py: number, dirX: number) => {
+      const palette = ["#fbbf24", "#fde68a", "#00e5ff", "#ffffff", "#f59e0b", "#a5f3fc"];
+      for (let i = 0; i < 64; i++) {
+        const isConfetti = i < 40;
+        const spreadAngle = (Math.random() - 0.5) * 1.55;
+        const baseAngle = dirX > 0 ? 0 : Math.PI;
+        const angle = baseAngle + spreadAngle;
+        const speed = (isConfetti ? 2.6 : 1.8) + Math.random() * (isConfetti ? 6.2 : 4.2);
+        particlesRef.current.push({
+          x: px,
+          y: py + (Math.random() - 0.5) * 28,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - (1.2 + Math.random() * 2.2),
+          size: isConfetti ? 3.5 + Math.random() * 4 : 1.8 + Math.random() * 2.6,
+          life: 0,
+          maxLife: 46 + Math.random() * 34,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          kind: isConfetti ? "confetti" : "frost",
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.28,
+        });
+      }
+    };
+
+    const updateAndDrawParticles = (w: number, h: number) => {
+      const ctx = syncFxCanvas(w, h);
+      if (!ctx) return;
+      ctx.clearRect(0, 0, w, h);
+
+      const list = particlesRef.current;
+      for (let i = list.length - 1; i >= 0; i--) {
+        const p = list[i];
+        p.life += 1;
+        if (p.life >= p.maxLife) {
+          list.splice(i, 1);
+          continue;
+        }
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.kind === "confetti") {
+          p.vx *= 0.975;
+          p.vy = p.vy * 0.98 + 0.11;
+          p.rot += p.vrot;
+        } else {
+          p.vx *= 0.96;
+          p.vy *= 0.96;
+        }
+
+        const alpha = Math.max(0, 1 - p.life / p.maxLife);
+        ctx.save();
+        ctx.globalAlpha = p.kind === "frost" ? alpha * 0.72 : alpha * 0.92;
+        ctx.fillStyle = p.color;
+
+        if (p.kind === "confetti") {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillRect(-p.size * 0.65, -p.size * 0.32, p.size * 1.3, p.size * 0.64);
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * (0.4 + 0.6 * alpha), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    };
 
     const animate = () => {
       const heroEl = sectionRef.current;
@@ -70,6 +217,7 @@ export default function Hero() {
       }
 
       const heroRect = heroEl.getBoundingClientRect();
+      updateAndDrawParticles(heroRect.width, heroRect.height);
 
       // Pitch boundaries in SVG viewBox coordinate space (0..1000, 0..500)
       const RADIUS = 14;
@@ -198,6 +346,9 @@ export default function Hero() {
             if (!isGoalActiveRef.current) {
               isGoalActiveRef.current = true;
               goalStartTimeRef.current = performance.now();
+              const goalPx = ctm.a * PITCH_LEFT + ctm.e - heroRect.left;
+              const goalPy = ctm.d * y + ctm.f - heroRect.top;
+              spawnGoalBurst(goalPx, goalPy, 1);
               if (goalBadgeRef.current) {
                 goalBadgeRef.current.style.opacity = "1";
                 goalBadgeRef.current.style.transform = "translate3d(-50%, 0, 0) scale(1)";
@@ -206,7 +357,7 @@ export default function Hero() {
                 goalFlashRef.current.style.opacity = "1";
                 setTimeout(() => {
                   if (goalFlashRef.current) goalFlashRef.current.style.opacity = "0";
-                }, 300);
+                }, 320);
               }
             }
           }
@@ -233,6 +384,9 @@ export default function Hero() {
             if (!isGoalActiveRef.current) {
               isGoalActiveRef.current = true;
               goalStartTimeRef.current = performance.now();
+              const goalPx = ctm.a * PITCH_RIGHT + ctm.e - heroRect.left;
+              const goalPy = ctm.d * y + ctm.f - heroRect.top;
+              spawnGoalBurst(goalPx, goalPy, -1);
               if (goalBadgeRef.current) {
                 goalBadgeRef.current.style.opacity = "1";
                 goalBadgeRef.current.style.transform = "translate3d(-50%, 0, 0) scale(1)";
@@ -241,7 +395,7 @@ export default function Hero() {
                 goalFlashRef.current.style.opacity = "1";
                 setTimeout(() => {
                   if (goalFlashRef.current) goalFlashRef.current.style.opacity = "0";
-                }, 300);
+                }, 320);
               }
             }
           }
@@ -276,6 +430,11 @@ export default function Hero() {
         // Compute exact pixel position on screen from SVG matrix
         const pixelX = ctm.a * x + ctm.e - heroRect.left;
         const pixelY = ctm.d * y + ctm.f - heroRect.top;
+
+        // Emit crisp winter frost sparks behind moving TETA ball
+        if (speed > 0.7) {
+          spawnFrostTrail(pixelX, pixelY, speed);
+        }
 
         if (ballRef.current) {
           const flashGlow = bounceFlashRef.current > 0.05 
@@ -380,13 +539,38 @@ export default function Hero() {
       
       {/* Background Atmosphere - Completely static, zero camera movement */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+        {/* Subtle Holiday String Lights draped flush along top edge */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 48"
+          preserveAspectRatio="none"
+          className="absolute top-0 left-0 right-0 w-full h-10 sm:h-12 z-[6] pointer-events-none"
+          fill="none"
+        >
+          <path
+            d="M 0 6 Q 180 42 360 12 Q 540 42 720 12 Q 900 42 1080 12 Q 1260 42 1440 10"
+            stroke="rgba(255,255,255,0.14)"
+            strokeWidth="1.2"
+          />
+          {HOLIDAY_LIGHT_BULBS.map((b, idx) => (
+            <g
+              key={idx}
+              className="holiday-bulb"
+              style={{ animationDelay: b.delay }}
+            >
+              <circle cx={b.x} cy={b.y} r="7.5" fill={b.glow} opacity="0.32" />
+              <circle cx={b.x} cy={b.y} r="3.2" fill={b.color} />
+              <circle cx={b.x} cy={b.y - 0.8} r="1.1" fill="#ffffff" opacity="0.9" />
+            </g>
+          ))}
+        </svg>
         
         {/* Deep Stadium Night Sky Gradient */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,#08172e_0%,#040a18_55%,#02050e_100%)]" />
 
-        {/* Stadium Floodlights (Left & Right Tribune Lighting) */}
-        <div className="absolute -top-16 -left-20 w-[450px] h-[500px] lg:w-[650px] lg:h-[700px] bg-[radial-gradient(ellipse_at_top_left,rgba(0,229,255,0.08)_0%,rgba(16,42,77,0.3)_45%,transparent_75%)] blur-[50px]" />
-        <div className="absolute -top-16 -right-20 w-[450px] h-[500px] lg:w-[650px] lg:h-[700px] bg-[radial-gradient(ellipse_at_top_right,rgba(0,229,255,0.08)_0%,rgba(16,42,77,0.3)_45%,transparent_75%)] blur-[50px]" />
+        {/* Stadium Floodlights (Left & Right Winter Night Lighting) */}
+        <div className="absolute -top-16 -left-20 w-[450px] h-[500px] lg:w-[650px] lg:h-[700px] bg-[radial-gradient(ellipse_at_top_left,rgba(0,229,255,0.11)_0%,rgba(16,42,77,0.32)_45%,transparent_75%)] blur-[50px]" />
+        <div className="absolute -top-16 -right-20 w-[450px] h-[500px] lg:w-[650px] lg:h-[700px] bg-[radial-gradient(ellipse_at_top_right,rgba(251,191,36,0.08)_0%,rgba(16,42,77,0.28)_45%,transparent_75%)] blur-[50px]" />
 
         {/* Subtle Pitch Floor Lighting */}
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-48 bg-[radial-gradient(ellipse_at_bottom,rgba(0,229,255,0.04)_0%,rgba(10,30,55,0.18)_50%,transparent_80%)] blur-[40px]" />
@@ -438,10 +622,17 @@ export default function Hero() {
           </svg>
         </div>
 
-        {/* Subtle Pitch Goal Flash Overlay */}
+        {/* Subtle Pitch Goal Flash Overlay (Winter Gold + Cyan) */}
         <div 
           ref={goalFlashRef}
-          className="absolute inset-0 bg-[#00e5ff]/[0.08] pointer-events-none opacity-0 transition-opacity duration-300"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(251,191,36,0.12)_0%,rgba(0,229,255,0.08)_60%,transparent_100%)] pointer-events-none opacity-0 transition-opacity duration-300"
+        />
+
+        {/* Winter Ice Trail & Goal Confetti Canvas (Desktop interactive pitch FX) */}
+        <canvas
+          ref={fxCanvasRef}
+          aria-hidden="true"
+          className="hidden md:block absolute inset-0 w-full h-full pointer-events-none z-[4]"
         />
 
         {/* Minimal Motion Trail (Desktop only) */}
@@ -529,24 +720,27 @@ export default function Hero() {
       {/* Main Content Container (Centered) - z-10 for perfect legibility and priority */}
       <div className="relative z-10 mx-auto max-w-4xl w-full px-4 lg:px-6 flex flex-col items-center text-center pointer-events-auto">
         
-        {/* Brand Tag */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.03] border border-white/[0.08] mb-6 md:mb-8">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#00e5ff]" />
-          <span className="text-[#00e5ff] font-extrabold tracking-[0.25em] text-[11px] md:text-xs uppercase">
-            TETA LEAGUE
+        {/* Editorial Winter Eyebrow */}
+        <div className="flex items-center justify-center gap-4 mb-5 md:mb-7">
+          <span aria-hidden="true" className="h-px w-8 sm:w-14 bg-gradient-to-r from-transparent to-amber-300/60" />
+          <span className="font-extrabold tracking-[0.28em] text-[11px] sm:text-xs uppercase">
+            <span className="text-amber-200">MUTLU NOELLER</span>
+            <span className="text-white/30 mx-2">/</span>
+            <span className="text-[#00e5ff]">TETA LEAGUE</span>
           </span>
+          <span aria-hidden="true" className="h-px w-8 sm:w-14 bg-gradient-to-l from-transparent to-[#00e5ff]/60" />
         </div>
 
         {/* Headline */}
-        <h1 className="text-[36px] sm:text-5xl md:text-6xl lg:text-[74px] font-black text-white leading-[1.05] uppercase tracking-tight mb-6 md:mb-8 drop-shadow-xl flex flex-col items-center">
+        <h1 className="text-[36px] sm:text-5xl md:text-6xl lg:text-[74px] font-black text-white leading-[1.05] uppercase tracking-tight mb-5 md:mb-6 drop-shadow-xl flex flex-col items-center">
           {/* The space is not rendered in the flex column, but keeps the words apart in search snippets */}
           <span className="block">REKABETİN MERKEZİ</span>{' '}
           <span className="block">TETA LEAGUE.</span>
         </h1>
 
-        {/* Subtitle */}
-        <p className="text-gray-400 text-base sm:text-lg lg:text-xl font-medium tracking-wide max-w-2xl mb-10 md:mb-12">
-          Türkiye&apos;nin EA FC Pro Clubs ligi. Takımını kur, liglere katıl ve rekabetin bir parçası ol.
+        {/* Short Holiday & Season 7 Line */}
+        <p className="text-gray-300 text-base sm:text-lg lg:text-xl font-medium tracking-wide max-w-xl mb-10 md:mb-12">
+          2027&apos;de ve <span className="text-[#00e5ff] font-bold">7. Sezonda</span> görüşürüz.
         </p>
 
         {/* Action Buttons */}

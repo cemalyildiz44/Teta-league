@@ -296,6 +296,17 @@ a, button, summary, [role="button"], [role="tab"] {
   color: var(--text-muted);
 }
 
+@keyframes holidayTwinkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+.holiday-bulb {
+  animation: holidayTwinkle 3.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
 /* Reduced Motion Override for Accessibility */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
