@@ -28,7 +28,18 @@ interface HeroParticle {
   vrot: number;
 }
 
-// Delicate catenary string lights draped across the top edge of the Hero (1440x48 viewBox)
+// Delicate catenary string lights draped across the top edge of the Hero
+// Desktop (1440x48) + dedicated Mobile (400x40) so bulbs stay perfectly round on phones
+const HOLIDAY_LIGHT_BULBS_MOBILE = [
+  { x: 28, y: 15, color: "#fde68a", glow: "rgba(251,191,36,0.7)", delay: "0s" },
+  { x: 84, y: 27, color: "#67e8f9", glow: "rgba(0,229,255,0.7)", delay: "0.5s" },
+  { x: 144, y: 24, color: "#fde68a", glow: "rgba(251,191,36,0.7)", delay: "1.1s" },
+  { x: 200, y: 13, color: "#ffffff", glow: "rgba(255,255,255,0.65)", delay: "1.6s" },
+  { x: 256, y: 24, color: "#67e8f9", glow: "rgba(0,229,255,0.7)", delay: "0.8s" },
+  { x: 316, y: 27, color: "#fde68a", glow: "rgba(251,191,36,0.7)", delay: "2.0s" },
+  { x: 372, y: 15, color: "#67e8f9", glow: "rgba(0,229,255,0.7)", delay: "0.35s" },
+];
+
 const HOLIDAY_LIGHT_BULBS = [
   { x: 45, y: 15, color: "#fde68a", glow: "rgba(251,191,36,0.65)", delay: "0s" },
   { x: 120, y: 27, color: "#67e8f9", glow: "rgba(0,229,255,0.65)", delay: "0.45s" },
@@ -534,17 +545,43 @@ export default function Hero() {
     <section 
       ref={sectionRef}
       onClick={handleHeroClick}
-      className="relative w-full overflow-hidden bg-[#030816] min-h-[60vh] lg:min-h-[70vh] flex items-center justify-center border-b border-white/5 pt-20 pb-16 lg:py-0 select-none"
+      className="relative w-full overflow-hidden bg-[#030816] min-h-[54vh] sm:min-h-[60vh] lg:min-h-[70vh] flex items-center justify-center border-b border-white/5 pt-16 pb-14 sm:pt-20 sm:pb-16 lg:py-0 select-none"
     >
       
       {/* Background Atmosphere - Completely static, zero camera movement */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-        {/* Subtle Holiday String Lights draped flush along top edge */}
+        {/* Subtle Holiday String Lights — Mobile (perfectly round bulbs, no squishing) */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 400 40"
+          preserveAspectRatio="xMidYMin slice"
+          className="sm:hidden absolute top-0 left-0 right-0 w-full h-10 z-[6] pointer-events-none"
+          fill="none"
+        >
+          <path
+            d="M 0 6 Q 100 38 200 13 Q 300 38 400 6"
+            stroke="rgba(255,255,255,0.16)"
+            strokeWidth="1.2"
+          />
+          {HOLIDAY_LIGHT_BULBS_MOBILE.map((b, idx) => (
+            <g
+              key={idx}
+              className="holiday-bulb"
+              style={{ animationDelay: b.delay }}
+            >
+              <circle cx={b.x} cy={b.y} r="8" fill={b.glow} opacity="0.34" />
+              <circle cx={b.x} cy={b.y} r="3.4" fill={b.color} />
+              <circle cx={b.x} cy={b.y - 0.8} r="1.1" fill="#ffffff" opacity="0.9" />
+            </g>
+          ))}
+        </svg>
+
+        {/* Subtle Holiday String Lights — Desktop */}
         <svg
           aria-hidden="true"
           viewBox="0 0 1440 48"
-          preserveAspectRatio="none"
-          className="absolute top-0 left-0 right-0 w-full h-10 sm:h-12 z-[6] pointer-events-none"
+          preserveAspectRatio="xMidYMin slice"
+          className="hidden sm:block absolute top-0 left-0 right-0 w-full h-12 z-[6] pointer-events-none"
           fill="none"
         >
           <path
@@ -721,25 +758,25 @@ export default function Hero() {
       <div className="relative z-10 mx-auto max-w-4xl w-full px-4 lg:px-6 flex flex-col items-center text-center pointer-events-auto">
         
         {/* Editorial Winter Eyebrow */}
-        <div className="flex items-center justify-center gap-4 mb-5 md:mb-7">
-          <span aria-hidden="true" className="h-px w-8 sm:w-14 bg-gradient-to-r from-transparent to-amber-300/60" />
-          <span className="font-extrabold tracking-[0.28em] text-[11px] sm:text-xs uppercase">
+        <div className="flex items-center justify-center gap-2.5 sm:gap-4 mb-5 md:mb-7 max-w-full">
+          <span aria-hidden="true" className="h-px w-6 sm:w-14 shrink-0 bg-gradient-to-r from-transparent to-amber-300/60" />
+          <span className="font-extrabold tracking-[0.16em] sm:tracking-[0.28em] text-[10px] sm:text-xs uppercase whitespace-nowrap">
             <span className="text-amber-200">MUTLU YILLAR</span>
-            <span className="text-white/30 mx-2">/</span>
+            <span className="text-white/30 mx-1.5 sm:mx-2">/</span>
             <span className="text-[#00e5ff]">TETA LEAGUE</span>
           </span>
-          <span aria-hidden="true" className="h-px w-8 sm:w-14 bg-gradient-to-l from-transparent to-[#00e5ff]/60" />
+          <span aria-hidden="true" className="h-px w-6 sm:w-14 shrink-0 bg-gradient-to-l from-transparent to-[#00e5ff]/60" />
         </div>
 
         {/* Headline */}
-        <h1 className="text-[36px] sm:text-5xl md:text-6xl lg:text-[74px] font-black text-white leading-[1.05] uppercase tracking-tight mb-5 md:mb-6 drop-shadow-xl flex flex-col items-center">
+        <h1 className="text-[32px] sm:text-5xl md:text-6xl lg:text-[74px] font-black text-white leading-[1.06] uppercase tracking-tight mb-4 sm:mb-6 drop-shadow-xl flex flex-col items-center">
           {/* The space is not rendered in the flex column, but keeps the words apart in search snippets */}
           <span className="block">REKABETİN MERKEZİ</span>{' '}
           <span className="block">TETA LEAGUE.</span>
         </h1>
 
         {/* Short Holiday & Season 7 Line */}
-        <p className="text-gray-300 text-base sm:text-lg lg:text-xl font-medium tracking-wide max-w-xl mb-10 md:mb-12">
+        <p className="text-gray-300 text-[15px] sm:text-lg lg:text-xl font-medium tracking-wide max-w-xl mb-8 sm:mb-12">
           2027&apos;de ve <span className="text-[#00e5ff] font-bold">7. Sezonda</span> görüşürüz.
         </p>
 

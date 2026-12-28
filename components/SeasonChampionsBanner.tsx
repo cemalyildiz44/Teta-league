@@ -124,18 +124,18 @@ export default async function SeasonChampionsBanner() {
     : activeSeason.name?.toUpperCase() || 'SEZON';
 
   return (
-    <section aria-label={`${seasonLabel} Şampiyonları`} className="mx-auto max-w-[1500px] w-full px-4 lg:px-6 pt-10 md:pt-12">
+    <section aria-label={`${seasonLabel} Şampiyonları`} className="mx-auto max-w-[1500px] w-full px-4 lg:px-6 pt-8 sm:pt-10 md:pt-12">
       {/* Architectural Header */}
-      <div className="flex items-center gap-3 mb-5">
-        <div className="w-1.5 h-6 bg-[#00e5ff] rounded-full shadow-[0_0_12px_#00e5ff]" />
-        <h2 className="text-xl sm:text-2xl font-[900] tracking-wider text-white uppercase flex items-center gap-2.5">
+      <div className="flex items-center gap-2.5 sm:gap-3 mb-4 sm:mb-5">
+        <div className="w-1.5 h-5 sm:h-6 bg-[#00e5ff] rounded-full shadow-[0_0_12px_#00e5ff] shrink-0" />
+        <h2 className="text-lg sm:text-2xl font-[900] tracking-wider text-white uppercase flex items-center gap-2">
           <span>{seasonLabel}</span>
           <span className="text-[#00e5ff]">ŞAMPİYONLARI</span>
         </h2>
       </div>
 
       {/* Champion Showcase Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
         {champions.map((champ) => {
           const href = champ.teamSlug ? `/takim/${champ.teamSlug}` : '/ligler';
           const gdLabel = champ.goalDiff > 0 ? `+${champ.goalDiff}` : `${champ.goalDiff}`;
@@ -145,7 +145,7 @@ export default async function SeasonChampionsBanner() {
               key={champ.leagueId}
               href={href}
               prefetch={false}
-              className={`group relative overflow-hidden rounded-2xl border transition-all duration-300 p-5 sm:p-6 flex items-center justify-between gap-4 ${
+              className={`group relative overflow-hidden rounded-2xl border transition-all duration-300 p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 sm:gap-4 ${
                 champ.isTopTier
                   ? 'bg-gradient-to-br from-[#061824]/95 via-[#07101d]/92 to-[#050a14]/95 border-[#00e5ff]/30 hover:border-[#00e5ff]/65 shadow-[0_12px_36px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(0,229,255,0.2)]'
                   : 'bg-gradient-to-br from-[#1f0610]/95 via-[#110813]/92 to-[#070810]/95 border-[#ff0044]/30 hover:border-[#ff0044]/65 shadow-[0_12px_36px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,0,68,0.2)]'
@@ -171,74 +171,96 @@ export default async function SeasonChampionsBanner() {
                 }`}
               />
 
-              {/* Left: Logo + Team Identity */}
-              <div className="relative z-10 flex items-center gap-4 sm:gap-5 min-w-0">
-                <div className="relative shrink-0">
-                  <div
-                    aria-hidden="true"
-                    className={`absolute inset-0 rounded-full blur-xl opacity-50 ${
-                      champ.isTopTier ? 'bg-[#00e5ff]/40' : 'bg-[#ff0044]/40'
+              {/* Mobile Top League Strip */}
+              <div className="relative z-10 flex sm:hidden items-center justify-between gap-2 pb-2.5 border-b border-white/[0.06]">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Trophy
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      champ.isTopTier ? 'text-[#00e5ff]' : 'text-[#ff0044]'
                     }`}
                   />
-                  <TeamLogo
-                    src={champ.teamLogoUrl}
-                    name={champ.teamName}
-                    size="lg"
-                    className="relative w-14 h-14 sm:w-16 sm:h-16 group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <Trophy
-                      className={`w-3.5 h-3.5 shrink-0 ${
-                        champ.isTopTier ? 'text-[#00e5ff]' : 'text-[#ff0044]'
-                      }`}
-                    />
-                    <span
-                      className={`text-[11px] font-black tracking-[0.22em] uppercase truncate ${
-                        champ.isTopTier ? 'text-[#00e5ff]' : 'text-[#ff0044]'
-                      }`}
-                    >
-                      {champ.leagueName} ŞAMPİYONU
-                    </span>
-                  </div>
-
-                  <h3
-                    className={`text-lg sm:text-2xl font-black text-white uppercase tracking-tight truncate transition-colors ${
-                      champ.isTopTier ? 'group-hover:text-cyan-100' : 'group-hover:text-rose-100'
-                    }`}
-                  >
-                    {champ.teamName}
-                  </h3>
-
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 gap-y-0.5 text-[11px] sm:text-xs font-mono text-gray-400 tabular-nums">
-                    <span className="whitespace-nowrap">{champ.matchesPlayed}M</span>
-                    <span className="text-white/20">/</span>
-                    <span className="whitespace-nowrap text-emerald-400/90 font-semibold">{champ.wins}G</span>
-                    <span className="whitespace-nowrap">{champ.draws}B</span>
-                    <span className="whitespace-nowrap">{champ.losses}M</span>
-                    <span className="text-white/20">/</span>
-                    <span className="whitespace-nowrap text-gray-300">{gdLabel} AV</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right: Points + Arrow */}
-              <div className="relative z-10 flex flex-col items-end shrink-0 pl-2">
-                <div className="flex items-start gap-1">
                   <span
-                    className={`text-3xl sm:text-4xl font-black leading-none tabular-nums tracking-tight ${
+                    className={`text-[11px] font-black tracking-[0.18em] uppercase ${
                       champ.isTopTier ? 'text-[#00e5ff]' : 'text-[#ff0044]'
                     }`}
                   >
-                    {champ.points}
+                    {champ.leagueName} ŞAMPİYONU
                   </span>
-                  <ArrowUpRight className="w-4 h-4 text-gray-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
                 </div>
-                <span className="text-[10px] font-extrabold tracking-[0.22em] text-gray-400 uppercase mt-1">
-                  PUAN
-                </span>
+                <ArrowUpRight className="w-4 h-4 text-gray-500 shrink-0" />
+              </div>
+
+              {/* Main Row (Logo + Identity + Mobile Points) */}
+              <div className="relative z-10 flex items-center justify-between gap-3 sm:gap-5 min-w-0 flex-1">
+                <div className="flex items-center gap-3.5 sm:gap-5 min-w-0">
+                  <div className="relative shrink-0">
+                    <div
+                      aria-hidden="true"
+                      className={`absolute inset-0 rounded-full blur-xl opacity-50 ${
+                        champ.isTopTier ? 'bg-[#00e5ff]/40' : 'bg-[#ff0044]/40'
+                      }`}
+                    />
+                    <TeamLogo
+                      src={champ.teamLogoUrl}
+                      name={champ.teamName}
+                      size="lg"
+                      className="relative w-12 h-12 sm:w-16 sm:h-16 group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+
+                  <div className="min-w-0">
+                    {/* Desktop League Label */}
+                    <div className="hidden sm:flex items-center gap-2 mb-1">
+                      <Trophy
+                        className={`w-3.5 h-3.5 shrink-0 ${
+                          champ.isTopTier ? 'text-[#00e5ff]' : 'text-[#ff0044]'
+                        }`}
+                      />
+                      <span
+                        className={`text-[11px] font-black tracking-[0.22em] uppercase truncate ${
+                          champ.isTopTier ? 'text-[#00e5ff]' : 'text-[#ff0044]'
+                        }`}
+                      >
+                        {champ.leagueName} ŞAMPİYONU
+                      </span>
+                    </div>
+
+                    <h3
+                      className={`text-[17px] sm:text-2xl font-black text-white uppercase tracking-tight leading-tight break-words sm:truncate transition-colors ${
+                        champ.isTopTier ? 'group-hover:text-cyan-100' : 'group-hover:text-rose-100'
+                      }`}
+                    >
+                      {champ.teamName}
+                    </h3>
+
+                    <div className="mt-1 sm:mt-1.5 flex items-center gap-1 sm:gap-2 text-[10px] sm:text-xs font-mono text-gray-400 tabular-nums whitespace-nowrap">
+                      <span>{champ.matchesPlayed}M</span>
+                      <span className="text-white/20">/</span>
+                      <span className="text-emerald-400/90 font-semibold">{champ.wins}G</span>
+                      <span>{champ.draws}B</span>
+                      <span>{champ.losses}M</span>
+                      <span className="text-white/20">/</span>
+                      <span className="text-gray-300">{gdLabel}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right: Points (+ Desktop Arrow) */}
+                <div className="flex flex-col items-end shrink-0 pl-2">
+                  <div className="flex items-start gap-1">
+                    <span
+                      className={`text-[28px] sm:text-4xl font-black leading-none tabular-nums tracking-tight ${
+                        champ.isTopTier ? 'text-[#00e5ff]' : 'text-[#ff0044]'
+                      }`}
+                    >
+                      {champ.points}
+                    </span>
+                    <ArrowUpRight className="hidden sm:block w-4 h-4 text-gray-500 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                  </div>
+                  <span className="text-[10px] font-extrabold tracking-[0.2em] sm:tracking-[0.22em] text-gray-400 uppercase mt-1">
+                    PUAN
+                  </span>
+                </div>
               </div>
             </Link>
           );
