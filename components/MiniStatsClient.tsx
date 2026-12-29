@@ -1,41 +1,67 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import TeamLogo from '@/components/TeamLogo';
+
+export interface MiniStatPlayer {
+  playerId: string;
+  playerName: string;
+  teamId: string;
+  teamName: string;
+  teamLogo: string | null;
+  matchesPlayed: number;
+  goals: number;
+  assists: number;
+  cleanSheets: number;
+  ratingCount: number;
+  rating: number;
+  ratingFormatted: string;
+}
 
 export function MiniStatsClient({
   topScorers,
   topAssisters,
   cleanSheetPlayers,
-  topRatedPlayers = []
+  topRatedPlayers = [],
+  minMatches = 10,
 }: {
-  topScorers: any[],
-  topAssisters: any[],
-  cleanSheetPlayers: any[],
-  topRatedPlayers?: any[]
+  topScorers: MiniStatPlayer[];
+  topAssisters: MiniStatPlayer[];
+  cleanSheetPlayers: MiniStatPlayer[];
+  topRatedPlayers?: MiniStatPlayer[];
+  minMatches?: number;
 }) {
   const [activeTab, setActiveTab] = useState<'gol' | 'asist' | 'cleansheet' | 'rating'>('gol');
 
-  const renderList = (players: any[], valueKey: string) => (
+  const renderList = (
+    players: MiniStatPlayer[],
+    valueKey: 'goals' | 'assists' | 'cleanSheets' | 'ratingFormatted'
+  ) => (
     <div key={activeTab} className="divide-y divide-white/5 tab-pane-enter">
       {players && players.length > 0 ? players.map((player, idx) => (
-        <div key={idx} className="flex items-center justify-between p-4 hover:bg-[#00E5FF]/5 hover:shadow-[inset_4px_0_0_#00E5FF] transition-all duration-200 group">
-          <div className="flex items-center gap-4">
-            <span className={`text-[24px] font-[900] w-8 text-center transition-transform duration-200 group-hover:scale-110 ${idx === 0 ? 'text-[#00e5ff]' : 'text-gray-600'}`}>
+        <Link
+          key={player.playerId}
+          href={`/oyuncular/${encodeURIComponent(player.playerName)}`}
+          prefetch={false}
+          className="flex items-center justify-between p-4 hover:bg-[#00E5FF]/5 hover:shadow-[inset_4px_0_0_#00E5FF] transition-all duration-200 group"
+        >
+          <div className="flex items-center gap-4 min-w-0">
+            <span className={`text-[24px] font-[900] w-8 text-center shrink-0 transition-transform duration-200 group-hover:scale-110 ${idx === 0 ? 'text-[#00e5ff]' : 'text-gray-600'}`}>
               {idx + 1}
             </span>
-            <div className="flex items-center gap-3">
-              <TeamLogo src={player.teamLogo} name={player.teamName} size="sm" className="group-hover:scale-[1.04] transition-transform duration-200" />
-              <div>
-                <div className="text-[16px] font-[800] text-white tracking-wide group-hover:text-[#00e5ff] transition-colors">{player.playerName}</div>
-                <div className="data-label truncate max-w-[120px]">{player.teamName}</div>
+            <div className="flex items-center gap-3 min-w-0">
+              <TeamLogo src={player.teamLogo} name={player.teamName} size="sm" className="shrink-0 group-hover:scale-[1.04] transition-transform duration-200" />
+              <div className="min-w-0">
+                <div className="text-[16px] font-[800] text-white tracking-wide group-hover:text-[#00e5ff] transition-colors truncate">{player.playerName}</div>
+                <div className="data-label truncate">{player.teamName} · {player.matchesPlayed} MAÇ</div>
               </div>
             </div>
           </div>
-          <div className="data-value text-[24px] text-[#00E5FF]">
+          <div className="data-value text-[24px] text-[#00E5FF] shrink-0">
             {player[valueKey]}
           </div>
-        </div>
+        </Link>
       )) : (
         <div className="empty-state !py-12"><span className="empty-state-title text-[18px]">Veri Yok</span></div>
       )}
@@ -44,7 +70,12 @@ export function MiniStatsClient({
 
   return (
     <div className="space-y-4">
-      <h2 className="text-[28px] font-[800] tracking-wide text-white">MİNİ İSTATİSTİKLER</h2>
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="text-[28px] font-[800] tracking-wide text-white">MİNİ İSTATİSTİKLER</h2>
+        <span className="text-[11px] font-[800] tracking-[0.18em] uppercase text-slate-500 shrink-0">
+          {activeTab === 'cleansheet' ? `SADECE KALECİLER · MİN. ${minMatches} MAÇ` : `MİN. ${minMatches} MAÇ`}
+        </span>
+      </div>
       
       <div className="client-glass rounded-xl overflow-hidden">
         {/* Tabs */}
@@ -82,9 +113,6 @@ export function MiniStatsClient({
           {activeTab === 'cleansheet' && renderList(cleanSheetPlayers, 'cleanSheets')}
           {activeTab === 'rating' && renderList(topRatedPlayers, 'ratingFormatted')}
         </div>
-        
-        {/* Footer Link */}
-        
       </div>
     </div>
   );

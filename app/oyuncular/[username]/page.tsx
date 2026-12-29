@@ -3,7 +3,9 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 import { calculateMarketValue, formatEuro, MarketValueInput } from "@/app/utils/marketValueCalculator";
-import { getPositionLabel } from "@/app/utils/positions";
+import { getPositionLabel, formatPosition, formatPlatform, isGoalkeeperPosition } from "@/app/utils/positions";
+import { computeCardOvr } from "@/lib/community-data";
+import Season6ShareModals, { type Season6PlayerShareData } from "@/components/player/Season6ShareModals";
 
 export const revalidate = 900; // 15 min safety net; match approvals, transfers and edits refresh the page right away (revalidatePath/Tag)
 
@@ -89,8 +91,8 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
       .eq("matches.status", "APPROVED"),
     supabase.from("teams").select("id, name, slug, logo_url, is_active"),
     supabase.from("team_memberships").select("team_id, league_id, season_id, joined_at, left_at").eq("player_id", profile.id).order("joined_at", { ascending: false }),
-    supabase.from("seasons").select("id, name, slug"),
-    supabase.from("leagues").select("id, name, season_id"),
+    supabase.from("seasons").select("id, name, slug, status"),
+    supabase.from("leagues").select("id, name, level, season_id"),
     supabase.from('player_achievements').select('achievement_type, season_id, season_name, seasons(name, slug)').eq('player_id', profile.id),
     supabase.from('player_legacy_career_stats').select('team_id, team_name, season_name, league_name, matches_played, goals, assists, wins, draws, losses, clean_sheets, red_cards, rating_avg, market_value, notes').eq('player_id', profile.id).is('deleted_at', null).order('season_name', { ascending: false }),
     supabase.from('trophy_winners').select('id, awarded_at, notes, trophy:trophies(id, title, description, image_url, category, season_name, season:seasons(name))').eq('player_id', profile.id).order('awarded_at', { ascending: false })
@@ -509,6 +511,96 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
     });
   }
 
+  // ── Season 6 Shareable FC Card & Wrapped Story Data ────────────────
+  const activeSeasonObj =
+    (allSeasonsData || []).find((s: any) => s.status === 'ACTIVE') ||
+    (allSeasonsData || []).find((s: any) => /season\s*6|sezon\s*6/i.test(s.name || '')) ||
+    null;
+  const targetSeasonId = activeSeasonObj?.id || null;
+  const s6MatchLevel = targetSeasonId
+    ? matchLevel.filter((ml) => ml.seasonId === targetSeasonId)
+    : matchLevel;
+  const s6StatsRows = targetSeasonId
+    ? playerStats.filter((ps: any) => matchMap.get(ps.match_id)?.season_id === targetSeasonId)
+    : playerStats;
+
+  const useS6 = s6MatchLevel.length > 0;
+  const shareRows = useS6 ? s6StatsRows : playerStats;
+  const shareMatches = useS6 ? s6MatchLevel : matchLevel;
+
+  let shM = 0, shW = 0, shD = 0, shL = 0, shG = 0, shA = 0, shR = 0, shRCnt = 0;
+  let shPM = 0, shPA = 0, shSv = 0, shGC = 0, shCGK = 0, shCDEF = 0, shMOM = 0;
+  for (const sr of shareRows) {
+    shM++;
+    shG += sr.goals || 0;
+    shA += sr.assists || 0;
+    const rn = parseFloat(sr.rating);
+    if (Number.isFinite(rn) && rn > 0) { shR += rn; shRCnt++; }
+    shPM += sr.passes_made || 0;
+    shPA += sr.pass_attempts || 0;
+    shSv += sr.saves || 0;
+    shGC += sr.goals_conceded || 0;
+    shCGK += sr.cleansheets_gk || 0;
+    shCDEF += sr.cleansheets_def || 0;
+    if (sr.is_mom) shMOM++;
+  }
+  for (const sm of shareMatches) {
+    if (sm.result === 'W') shW++;
+    else if (sm.result === 'L') shL++;
+    else shD++;
+  }
+
+  const posCode = formatPosition(profile.primary_position || 'MO');
+  const shareIsGk = isGoalkeeperPosition(posCode);
+  const shAvgRating = shRCnt > 0 ? Number((shR / shRCnt).toFixed(2)) : 0;
+  const shCleanSheets = shareIsGk ? shCGK : shCDEF;
+
+  const s6LastMatchLeagueId =
+    [...s6MatchLevel].sort((a, b) => new Date(b.playedAt).getTime() - new Date(a.playedAt).getTime())[0]?.leagueId || null;
+  const s6LeagueObj = (s6LastMatchLeagueId ? leaguesMap.get(s6LastMatchLeagueId) : null) || currentLeague;
+  const shareLeagueLevel = s6LeagueObj
+    ? s6LeagueObj.level === 1 || s6LeagueObj.name?.toLowerCase().includes('süper')
+      ? 1
+      : 2
+    : 0;
+
+  const shareSeasonMatch = activeSeasonObj?.name?.match(/season\s*(\d+)|sezon\s*(\d+)/i);
+  const shareSeasonLabel = useS6
+    ? shareSeasonMatch
+      ? `SEZON ${shareSeasonMatch[1] || shareSeasonMatch[2]}`
+      : 'SEZON 6'
+    : 'KARİYER';
+
+  const season6ShareData: Season6PlayerShareData = {
+    username: profile.username,
+    fullName: profile.full_name,
+    avatarUrl: (profile.avatar_url ? avatarSrc(profile.avatar_url, 512) : null) ?? null,
+    positionCode: posCode,
+    platform: formatPlatform(profile.platform),
+    teamName: activeTeam?.name || 'Serbest Oyuncu',
+    teamLogoUrl: activeTeam?.logo_url || null,
+    leagueName: s6LeagueObj?.name || 'TETA League',
+    leagueLevel: shareLeagueLevel,
+    seasonLabel: shareSeasonLabel,
+    isGoalkeeper: shareIsGk,
+    ovr: computeCardOvr(shAvgRating, shM, shG, shA, shareIsGk, shCleanSheets),
+    marketValueFormatted: formatEuro(marketValue.totalValue),
+    matches: shM,
+    wins: shW,
+    draws: shD,
+    losses: shL,
+    winRate: shM > 0 ? Math.round((shW / shM) * 100) : 0,
+    goals: shG,
+    assists: shA,
+    avgRating: shAvgRating,
+    passAcc: shPA > 0 ? Math.round((shPM / shPA) * 100) : 0,
+    saves: shSv,
+    goalsConceded: shGC,
+    cleanSheets: shCleanSheets,
+    momCount: shMOM,
+    hasTrophy: earnedTrophies.length > 0 || achievementCounts.MATCH_POTM > 0,
+  };
+
   if (achievementCounts.MATCH_POTM > 0) {
     earnedTrophies.push({
       id: 'legacy_match_potm',
@@ -623,6 +715,7 @@ export default async function PlayerProfilePage({ params }: { params: Promise<{ 
                 &quot;{profile.bio}&quot;
               </div>
             )}
+            <Season6ShareModals data={season6ShareData} />
             {((profile.discord_url || profile.social_links?.discord) || (profile.instagram_url || profile.social_links?.instagram)) && (
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 {(profile.discord_url || profile.social_links?.discord) && (
