@@ -56,7 +56,16 @@ export function getTotwPeriodLabel(periodNumber: number, customWeeks?: number[])
   return `HAFTA ${minW}–${maxW} TOTW`;
 }
 
-export function buildTotwPeriods(fixtureWeeks: number[]): TotwPeriod[] {
+/**
+ * Season 6 ended early: its weeks 19-22 were all played on one evening (28 December 2026), so they share one
+ * team of the week instead of leaving week 22 on its own.
+ */
+export function endsWithLongPeriod(seasonName: string | null | undefined): boolean {
+  return /(season|sezon)\s*6(?!\d)/i.test(seasonName ?? '');
+}
+
+/** Groups of three weeks. With `joinLastWeek` a single week left over at the end goes to the group before it. */
+export function buildTotwPeriods(fixtureWeeks: number[], joinLastWeek = false): TotwPeriod[] {
   if (!fixtureWeeks || fixtureWeeks.length === 0) return [];
   const uniqueWeeks = Array.from(
     new Set(fixtureWeeks.filter((w) => typeof w === 'number' && w >= 1))
@@ -64,13 +73,14 @@ export function buildTotwPeriods(fixtureWeeks: number[]): TotwPeriod[] {
   if (uniqueWeeks.length === 0) return [];
 
   const maxWeek = Math.max(...uniqueWeeks);
-  const maxPeriod = Math.ceil(maxWeek / 3);
+  const join = joinLastWeek && maxWeek > 3 && maxWeek % 3 === 1;
+  const maxPeriod = Math.ceil(maxWeek / 3) - (join ? 1 : 0);
   const periods: TotwPeriod[] = [];
 
   for (let p = 1; p <= maxPeriod; p++) {
     const defaultWeeks = getTotwPeriodWeeks(p);
     const startWeek = defaultWeeks[0];
-    const endWeek = defaultWeeks[defaultWeeks.length - 1];
+    const endWeek = join && p === maxPeriod ? maxWeek : defaultWeeks[defaultWeeks.length - 1];
     const periodWeeks = uniqueWeeks.filter((w) => w >= startWeek && w <= endWeek);
     if (periodWeeks.length === 0) continue;
 
